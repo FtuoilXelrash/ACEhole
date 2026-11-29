@@ -21,7 +21,6 @@ namespace ACEhole
             this.authorLabel    = new System.Windows.Forms.Label();
             this.platformLabel  = new System.Windows.Forms.Label();
             this.descLabel      = new System.Windows.Forms.Label();
-            this.storeLink      = new System.Windows.Forms.LinkLabel();
             this.closeButton    = new System.Windows.Forms.Button();
             this.separatorPanel = new System.Windows.Forms.Panel();
 
@@ -85,22 +84,15 @@ namespace ACEhole
             this.platformLabel.Size      = new System.Drawing.Size(420, 20);
             this.platformLabel.ForeColor = System.Drawing.Color.FromArgb(100, 100, 100);
 
-            // storeLink
-            this.storeLink.Text      = "Microsoft Store Page";
-            this.storeLink.Font      = new System.Drawing.Font("Segoe UI", 9f);
-            this.storeLink.Location  = new System.Drawing.Point(20, 266);
-            this.storeLink.Size      = new System.Drawing.Size(200, 20);
-            this.storeLink.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.storeLink_LinkClicked);
-
             // closeButton
             this.closeButton.Text     = "Close";
             this.closeButton.Font     = new System.Drawing.Font("Segoe UI", 9f);
-            this.closeButton.Location = new System.Drawing.Point(355, 300);
+            this.closeButton.Location = new System.Drawing.Point(355, 270);
             this.closeButton.Size     = new System.Drawing.Size(85, 28);
             this.closeButton.Click   += new System.EventHandler(this.closeButton_Click);
 
             // AboutForm
-            this.ClientSize      = new System.Drawing.Size(460, 346);
+            this.ClientSize      = new System.Drawing.Size(460, 316);
             this.Text            = "About ACEhole";
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
             this.MaximizeBox     = false;
@@ -116,7 +108,6 @@ namespace ACEhole
             this.Controls.Add(this.buildDateLabel);
             this.Controls.Add(this.authorLabel);
             this.Controls.Add(this.platformLabel);
-            this.Controls.Add(this.storeLink);
             this.Controls.Add(this.closeButton);
 
             ((System.ComponentModel.ISupportInitialize)(this.aboutImage)).EndInit();
@@ -131,7 +122,6 @@ namespace ACEhole
         private System.Windows.Forms.Label      buildDateLabel;
         private System.Windows.Forms.Label      authorLabel;
         private System.Windows.Forms.Label      platformLabel;
-        private System.Windows.Forms.LinkLabel  storeLink;
         private System.Windows.Forms.Button     closeButton;
     }
 }
