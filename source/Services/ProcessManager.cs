@@ -19,6 +19,10 @@ namespace ACEhole
 
     public class ProcessManager : IDisposable
     {
+        private const string StopCommand            = "stop-now";
+        private const int    StopNoticeSecs         = 10;
+        private const int    MinimumStopTimeoutSecs = 30;
+
         public ServerState State     { get; private set; } = ServerState.Stopped;
         public bool IsRunning        => _process != null && !_process.HasExited;
         public int  Pid              => (_process != null && !_process.HasExited) ? _process.Id : 0;
@@ -76,25 +80,39 @@ namespace ACEhole
         public async Task StopServerAsync()
         {
             Logger.Info($"StopServerAsync — IsRunning={IsRunning}");
-            _intentionalStop = true;
-            _cts?.Cancel();
+            if (State == ServerState.Stopping) return;
 
-            if (!IsRunning) { SetState(ServerState.Stopped); return; }
+            _intentionalStop = true;
+
+            if (!IsRunning) { _cts?.Cancel(); SetState(ServerState.Stopped); return; }
 
             SetState(ServerState.Stopping);
-            OnOutput("[ACEhole] Sending 'quit' to server...");
-            try { SendCommand("quit"); } catch { }
+            OnOutput($"[ACEhole] Sending '{StopCommand}' to server. Waiting for it to save and exit...");
+            SendCommand(StopCommand);
 
-            for (int i = 0; i < 20 && IsRunning; i++)
+            int timeout = Math.Max(MinimumStopTimeoutSecs, _config.Server.StopTimeoutSecs);
+            var watch = Stopwatch.StartNew();
+            int nextNotice = StopNoticeSecs;
+
+            while (IsRunning && watch.Elapsed.TotalSeconds < timeout)
+            {
                 await Task.Delay(500);
+
+                if (IsRunning && watch.Elapsed.TotalSeconds >= nextNotice)
+                {
+                    OnOutput($"[ACEhole] Server is still shutting down ({nextNotice}s of {timeout}s)...");
+                    nextNotice += StopNoticeSecs;
+                }
+            }
 
             if (IsRunning)
             {
-                OnOutput("[ACEhole] Force-killing server process...");
-                Logger.Warning("Force-killing server after 10s wait.");
-                try { _process.Kill(); } catch { }
+                OnOutput($"[ACEhole] Server did not exit within {timeout}s. Force-killing the process.");
+                Logger.Warning($"Force-killing server after {timeout}s wait.");
+                try { _process.Kill(); } catch (Exception ex) { Logger.Warning($"Kill failed: {ex.Message}"); }
             }
 
+            _cts?.Cancel();
             Logger.Info("Server stopped.");
             SetState(ServerState.Stopped);
         }
