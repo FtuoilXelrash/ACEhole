@@ -224,14 +224,14 @@ namespace ACEhole
             // GroupBox containers — contents wired in SetupStatusTab()
             this.serverStatusGroupBox.Text     = "Server Status";
             this.serverStatusGroupBox.Location = new System.Drawing.Point(8, 6);
-            this.serverStatusGroupBox.Size     = new System.Drawing.Size(346, 72);
+            this.serverStatusGroupBox.Size     = new System.Drawing.Size(346, 90);
 
             this.procMonitorGroupBox.Text     = "Process Monitor";
-            this.procMonitorGroupBox.Location = new System.Drawing.Point(8, 83);
+            this.procMonitorGroupBox.Location = new System.Drawing.Point(8, 101);
             this.procMonitorGroupBox.Size     = new System.Drawing.Size(346, 96);
 
             this.populationGroupBox.Text     = "Population Data";
-            this.populationGroupBox.Location = new System.Drawing.Point(8, 184);
+            this.populationGroupBox.Location = new System.Drawing.Point(8, 202);
             this.populationGroupBox.Size     = new System.Drawing.Size(346, 72);
 
             this.worldDataGroupBox.Text     = "World Data";
