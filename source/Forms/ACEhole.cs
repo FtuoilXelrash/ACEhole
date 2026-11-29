@@ -14,6 +14,8 @@ namespace ACEhole
         // ── Fields ────────────────────────────────────────────────────────
         private AppConfig      _config;
         private ProcessManager _processManager;
+        private readonly ModClient _modClient = new ModClient();
+        private readonly Label     modStatusValueLabel = new Label { Name = "modStatusValueLabel" };
         private bool           _isExiting = false;
         private bool           _isDark    = false;
 
@@ -111,6 +113,12 @@ namespace ACEhole
             _processManager.ServerStarted  += ProcessManager_ServerStarted;
             _processManager.ServerExited   += ProcessManager_ServerExited;
 
+            _modClient.Connected       += (s, version) => OnUiThread(() => ModConnected(version));
+            _modClient.Disconnected    += (s, e)       => OnUiThread(ModDisconnected);
+            _modClient.PlayersReceived += (s, players) => OnUiThread(() => ShowPlayers(players.Online, players.Max));
+            _modClient.BroadcastResult += (s, ok)      => OnUiThread(() => ShowBroadcastResult(ok));
+            _modClient.Problem         += (s, text)    => OnUiThread(() => AppendConsole($"[ACEhole] {text}", Color.FromArgb(255, 152, 0)));
+
             UpdateStatusBar();
             UpdateServerStateLabel(ServerState.Stopped);
 
@@ -133,6 +141,8 @@ namespace ACEhole
                 "Log File:", serverOnlineValueLabel, 180);
             serverOnlineValueLabel.Text      = "● Stopped";
             serverOnlineValueLabel.ForeColor = Color.FromArgb(158, 158, 158);
+            AddStatRow(serverStatusGroupBox, font, staticColor, valueColor, 60,
+                "Mod:", modStatusValueLabel, 200);
 
             // ── Process Monitor GroupBox ───────────────────────────────
             AddStatRow(procMonitorGroupBox, font, staticColor, valueColor, 20, "State:", procStateValueLabel, 200);
@@ -248,10 +258,13 @@ namespace ACEhole
                     _procMonitorTimer.Start();
                     if (_config.Ui.AutoUpdateStatus)
                         _statusUpdateTimer.Start();
+                    ShowModStatus();
+                    _modClient.Start();
                     break;
 
                 case ServerState.Stopped:
                 case ServerState.Crashed:
+                    _modClient.Stop();
                     _serverStartTime = DateTime.MinValue;
                     _procMonitorTimer.Stop();
                     _statusUpdateTimer.Stop();
@@ -293,6 +306,66 @@ namespace ACEhole
                 notifyIcon1.ShowBalloonTip(3000, "ACEhole", "Server stopped", ToolTipIcon.Warning);
             if (_config.Notifications.EnableSoundOnServerStop)
                 PlayNotificationSound("server_stop.wav");
+        }
+
+        private void OnUiThread(Action action)
+        {
+            if (IsDisposed || !IsHandleCreated) return;
+            if (InvokeRequired) BeginInvoke(action);
+            else action();
+        }
+
+        private void ShowModStatus(string version = null)
+        {
+            if (!_processManager.IsRunning)
+            {
+                modStatusValueLabel.Text      = "--";
+                modStatusValueLabel.ForeColor = Color.FromArgb(158, 158, 158);
+            }
+            else if (_modClient.IsConnected)
+            {
+                modStatusValueLabel.Text      = string.IsNullOrEmpty(version) ? "● Connected" : $"● Connected (ACEholeMod {version})";
+                modStatusValueLabel.ForeColor = Color.FromArgb(76, 175, 80);
+            }
+            else
+            {
+                modStatusValueLabel.Text      = "● Not detected";
+                modStatusValueLabel.ForeColor = Color.FromArgb(255, 152, 0);
+            }
+        }
+
+        private void ModConnected(string version)
+        {
+            ShowModStatus(version);
+            AppendConsole($"[ACEhole] Mod connected (ACEholeMod {version})", Color.FromArgb(76, 175, 80));
+            Logger.Info($"ACEholeMod {version} connected.");
+        }
+
+        private void ModDisconnected()
+        {
+            AppendConsole("[ACEhole] Mod disconnected", Color.FromArgb(255, 152, 0));
+            Logger.Info("ACEholeMod disconnected.");
+            ShowModStatus();
+            _statPlayers = "--";
+            playersOnlineValueLabel.Text = "--";
+            maxPlayersValueLabel.Text    = "--";
+            UpdateStatusBar();
+        }
+
+        private void ShowPlayers(int online, int max)
+        {
+            if (!_modClient.IsConnected) return;
+
+            _statPlayers = online.ToString();
+            playersOnlineValueLabel.Text = online.ToString();
+            maxPlayersValueLabel.Text    = max.ToString();
+            UpdateStatusBar();
+        }
+
+        private void ShowBroadcastResult(bool ok)
+        {
+            if (!ok)
+                AppendConsole("[ACEhole] The server did not send the global chat message.", Color.FromArgb(239, 83, 80));
         }
 
         // ── Timer Ticks ───────────────────────────────────────────────────
@@ -453,6 +526,8 @@ namespace ACEhole
                 totalModsValueLabel, loadedModsValueLabel, errorModsValueLabel
             };
             foreach (var lbl in dashLabels) lbl.Text = "--";
+            modStatusValueLabel.Text      = "--";
+            modStatusValueLabel.ForeColor = Color.FromArgb(158, 158, 158);
         }
 
         private void refreshStatsButton_Click(object sender, EventArgs e)
@@ -584,7 +659,7 @@ namespace ACEhole
             }
         }
 
-        private void SendGlobalChat()
+        private async void SendGlobalChat()
         {
             string message = consoleChatComboBox.Text.Trim();
             if (string.IsNullOrEmpty(message)) return;
@@ -604,10 +679,18 @@ namespace ACEhole
                 return;
             }
 
-            // Placeholder: ACE global chat command TBD — update once console command is known
-            string command = $"chat \"{message}\"";
-            _processManager.SendCommand(command);
-            AppendConsole($"> {command}", Color.FromArgb(100, 220, 160));
+            if (_modClient.IsConnected && message.Length <= ModClient.MaxBroadcastLength &&
+                await _modClient.SendBroadcastAsync(message))
+            {
+                AppendConsole($"> [Global] {message}", Color.FromArgb(100, 220, 160));
+            }
+            else
+            {
+                string command = $"gamecast {message}";
+                _processManager.SendCommand(command);
+                AppendConsole($"> {command}", Color.FromArgb(100, 220, 160));
+            }
+
             Logger.Debug($"Global chat sent: {message}");
         }
 
@@ -812,14 +895,13 @@ namespace ACEhole
         }
 
         // ── Tray ──────────────────────────────────────────────────────────
-        private void notifyIcon1_DoubleClick(object sender, EventArgs e)
+        public void ShowFromTray()
         {
             Show(); WindowState = FormWindowState.Normal; BringToFront(); Activate();
         }
-        private void openTrayMenuItem_Click(object sender, EventArgs e)
-        {
-            Show(); WindowState = FormWindowState.Normal; BringToFront(); Activate();
-        }
+
+        private void notifyIcon1_DoubleClick(object sender, EventArgs e) => ShowFromTray();
+        private void openTrayMenuItem_Click(object sender, EventArgs e)  => ShowFromTray();
         private void exitTrayMenuItem_Click(object sender, EventArgs e) => DoExit();
 
         // ── Close / Exit ──────────────────────────────────────────────────
@@ -827,7 +909,7 @@ namespace ACEhole
         {
             if (_isExiting) { base.OnFormClosing(e); return; }
 
-            if (_processManager != null && _processManager.IsRunning && _config.Ui.MinimizeToTray)
+            if (_processManager != null && _processManager.IsRunning && e.CloseReason != CloseReason.WindowsShutDown)
             {
                 e.Cancel = true;
                 ShowClosingDialog();
@@ -838,8 +920,19 @@ namespace ACEhole
             base.OnFormClosing(e);
         }
 
-        private void ShowClosingDialog()
+        private bool _closingDialogOpen = false;
+
+        private async void ShowClosingDialog()
         {
+            if (_closingDialogOpen) return;
+
+            if (_processManager.State == ServerState.Stopping)
+            {
+                AppendConsole("[ACEhole] The server is still shutting down. Please wait.", Color.FromArgb(255, 193, 7));
+                return;
+            }
+
+            _closingDialogOpen = true;
             using var dlg = new Form
             {
                 Text = "ACEhole", ClientSize = new Size(370, 130),
@@ -859,13 +952,12 @@ namespace ACEhole
             ThemeManager.ApplyTheme(dlg, _isDark);
 
             var r = dlg.ShowDialog(this);
+            _closingDialogOpen = false;
+
             if (r == DialogResult.Yes)
             {
-                _ = Task.Run(async () =>
-                {
-                    await _processManager.StopServerAsync();
-                    Invoke(new Action(() => { _isExiting = true; Application.Exit(); }));
-                });
+                await _processManager.StopServerAsync();
+                ExitApplication();
             }
             else if (r == DialogResult.No)
             {
@@ -875,6 +967,18 @@ namespace ACEhole
         }
 
         private void DoExit()
+        {
+            if (_processManager.IsRunning)
+            {
+                ShowFromTray();
+                ShowClosingDialog();
+                return;
+            }
+
+            ExitApplication();
+        }
+
+        private void ExitApplication()
         {
             _isExiting = true;
             SaveAndClose();
@@ -894,6 +998,7 @@ namespace ACEhole
 
             _statusUpdateTimer?.Stop();
             _procMonitorTimer?.Stop();
+            _modClient.Dispose();
             _processManager?.Dispose();
             notifyIcon1.Visible = false;
             Logger.Info("ACEhole closing.");
