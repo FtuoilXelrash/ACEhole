@@ -31,7 +31,7 @@
 
 <div class="header">
   <h1>ACEhole</h1>
-  <div class="sub">ACE Asheron's Call Server Manager &mdash; User Guide &mdash; Version 0.0.5</div>
+  <div class="sub">ACE Asheron's Call Server Manager &mdash; User Guide &mdash; Version 0.0.6</div>
 </div>
 
 <div class="content">
@@ -61,7 +61,7 @@ a protected host process and displaying its output in a readable, color-coded co
 
 <div class="note">ACEhole tails the ACE log file for console output rather than redirecting
 stdout. The log file location is set in ACE's <code>log4net.config</code> file in the server
-directory. The default path configured in ACEhole is <code>Z:\ACE TEST\Logs\FULL\ACE_Log.txt</code>.
+directory. The default path configured in ACEhole is <code>C:\ACE\Logs\FULL\ACE_Log.txt</code>.
 Update this in Settings if your log file is in a different location.</div>
 
 <h2>Server Console Tab</h2>
@@ -130,8 +130,8 @@ remains usable while Settings is open. Position is remembered between sessions.<
 <h3>Server Settings</h3>
 <table>
   <tr><th>Sub-tab</th><th>Setting</th><th>Default</th><th>Description</th></tr>
-  <tr><td>Paths</td><td>ACE Executable</td><td><code>Z:\ACE TEST\ACE.Server.exe</code></td><td>Full path to ACE.Server.exe</td></tr>
-  <tr><td>Paths</td><td>Log File Path</td><td><code>Z:\ACE TEST\Logs\FULL\ACE_Log.txt</code></td><td>ACE server log file to tail</td></tr>
+  <tr><td>Paths</td><td>ACE Executable</td><td><code>C:\ACE\ACE.Server.exe</code></td><td>Full path to ACE.Server.exe</td></tr>
+  <tr><td>Paths</td><td>Log File Path</td><td><code>C:\ACE\Logs\FULL\ACE_Log.txt</code></td><td>ACE server log file to tail</td></tr>
   <tr><td>Cycles</td><td>Auto-restart on crash</td><td>On</td><td>Restart after unexpected process exit</td></tr>
   <tr><td>Cycles</td><td>Crash restart delay</td><td>5s</td><td>Wait time before auto-restart</td></tr>
 </table>
@@ -207,14 +207,14 @@ A floating window that shows Application and Console logs:</p>
 <h2>Requirements</h2>
 <ul>
   <li>Windows 10 or higher (64-bit)</li>
-  <li>.NET 8.0 Runtime</li>
+  <li>.NET 10.0 Runtime</li>
   <li>ACE Dedicated Server with a valid configuration</li>
 </ul>
 
 </div>
 
 <div class="footer">
-  ACEhole v0.0.5 &mdash; Author: Ftuoil Xelrash &mdash; License: GPLv3
+  ACEhole v0.0.6 &mdash; Author: Ftuoil Xelrash &mdash; License: GPLv3
 </div>
 
 </body>
