@@ -18,8 +18,8 @@ namespace ACEhole
     public class ServerSettings
     {
         // Paths
-        public string AceExePath  { get; set; } = @"Z:\ACE TEST\ACE.Server.exe";
-        public string LogFilePath { get; set; } = @"Z:\ACE TEST\Logs\FULL\ACE_Log.txt";
+        public string AceExePath  { get; set; } = @"C:\ACE\ACE.Server.exe";
+        public string LogFilePath { get; set; } = @"C:\ACE\Logs\FULL\ACE_Log.txt";
 
         // Auto-restart
         public bool AutoRestartOnCrash { get; set; } = true;
