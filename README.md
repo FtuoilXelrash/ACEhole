@@ -1,7 +1,7 @@
 # ACEhole
 
-![Version](https://img.shields.io/badge/version-0.0.5-blue.svg)
-[![.NET](https://img.shields.io/badge/.NET-8.0-blue.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
+![Version](https://img.shields.io/badge/version-0.0.6-blue.svg)
+[![.NET](https://img.shields.io/badge/.NET-10.0-blue.svg)](https://dotnet.microsoft.com/download/dotnet/10.0)
 [![License](https://img.shields.io/badge/license-GPLv3-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows-lightgrey.svg)](https://www.microsoft.com/windows)
 
@@ -9,7 +9,7 @@ A Windows Forms application for managing and supervising a locally-hosted ACE (A
 Emulator) Dedicated Server. Replaces the batch-file restart loop with a protected GUI that launches,
 monitors, and auto-restarts the server — with live console output and process supervision.
 
-**Current Version:** 0.0.5
+**Current Version:** 0.0.6
 
 ## Features
 
@@ -74,8 +74,8 @@ monitors, and auto-restarts the server — with live console output and process 
 ## Quick Start
 
 1. Open **View → Settings → Server Settings** and verify:
-   - **ACE Executable** — path to `ACE.Server.exe` (default: `Z:\ACE TEST\ACE.Server.exe`)
-   - **Log File Path** — path to ACE log file (default: `Z:\ACE TEST\Logs\FULL\ACE_Log.txt`)
+   - **ACE Executable** — path to `ACE.Server.exe` (default: `C:\ACE\ACE.Server.exe`)
+   - **Log File Path** — path to ACE log file (default: `C:\ACE\Logs\FULL\ACE_Log.txt`)
 2. Click **▶ Start Server**.
 3. The console tab shows all server output. The status bar updates with process metrics.
 
@@ -85,8 +85,8 @@ monitors, and auto-restarts the server — with live console output and process 
 
 | Setting | Default | Description |
 |---|---|---|
-| ACE Executable | `Z:\ACE TEST\ACE.Server.exe` | Full path to `ACE.Server.exe` |
-| Log File Path | `Z:\ACE TEST\Logs\FULL\ACE_Log.txt` | ACE server log file to tail |
+| ACE Executable | `C:\ACE\ACE.Server.exe` | Full path to `ACE.Server.exe` |
+| Log File Path | `C:\ACE\Logs\FULL\ACE_Log.txt` | ACE server log file to tail |
 | Auto-restart on crash | On | Restart after unexpected process exit |
 | Restart delay (sec) | 5 | Wait time before auto-restart |
 
