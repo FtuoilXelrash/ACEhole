@@ -1,11 +1,23 @@
 ACEhole - ACE Asheron's Call Server Manager
-Version 0.0.6
+Version 0.0.7
 Author: Ftuoil Xelrash
 ===========================================
 
 A Windows application for managing and supervising a locally-hosted ACE (Asheron's Call
 Emulator) Dedicated Server. Replaces the batch-file restart loop with a protected GUI that
 launches, monitors, and auto-restarts the server with live console output.
+
+WHAT'S NEW
+----------
+Version 0.0.7
+- Documentation updated with release notes. No changes to how the application works.
+
+Version 0.0.6
+- Upgraded to .NET 10.0 to match the ACE server requirement. Building from source
+  now needs Visual Studio 2026 and the .NET 10.0 SDK.
+- Default paths are now C:\ACE\ACE.Server.exe and C:\ACE\Logs\FULL\ACE_Log.txt.
+  Saved settings are not changed.
+- The MSIX package version now matches the application version.
 
 QUICK START
 -----------
