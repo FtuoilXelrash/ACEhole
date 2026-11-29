@@ -24,6 +24,7 @@ namespace ACEhole
         // Auto-restart
         public bool AutoRestartOnCrash { get; set; } = true;
         public int  RestartDelaySecs   { get; set; } = 5;
+        public int  StopTimeoutSecs    { get; set; } = 180;
     }
 
     public class UiSettings
