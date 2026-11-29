@@ -33,6 +33,12 @@
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Remove="mod\**" />
+    <EmbeddedResource Remove="mod\**" />
+    <None Remove="mod\**" />
+  </ItemGroup>
+
   <!-- About image embedded in binary -->
   <ItemGroup>
     <EmbeddedResource Include="resources\images\ACEhole_about.png" />
