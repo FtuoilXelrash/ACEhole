@@ -9,6 +9,13 @@ namespace ACEhole
         [STAThread]
         static void Main()
         {
+            using var instance = new SingleInstance("ACEhole");
+            if (!instance.IsFirst)
+            {
+                instance.SignalFirst();
+                return;
+            }
+
             Logger.Initialize();
 
             var ver = Assembly.GetExecutingAssembly().GetName().Version;
@@ -33,7 +40,13 @@ namespace ACEhole
             Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
 
             Logger.Info("Starting main window.");
-            Application.Run(new Main_Win());
+            var mainWindow = new Main_Win();
+            instance.Listen(() =>
+            {
+                if (mainWindow.IsHandleCreated && !mainWindow.IsDisposed)
+                    mainWindow.BeginInvoke(new Action(mainWindow.ShowFromTray));
+            });
+            Application.Run(mainWindow);
             Logger.Info("Application exited.");
         }
     }
