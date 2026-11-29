@@ -31,7 +31,7 @@
 
 <div class="header">
   <h1>ACEhole</h1>
-  <div class="sub">ACE Asheron's Call Server Manager &mdash; User Guide &mdash; Version 0.0.7</div>
+  <div class="sub">ACE Asheron's Call Server Manager &mdash; User Guide &mdash; Version 0.0.15</div>
 </div>
 
 <div class="content">
@@ -47,6 +47,43 @@ click can terminate the server process. ACEhole solves this by running the serve
 a protected host process and displaying its output in a readable, color-coded console.</p>
 
 <h2>What's New</h2>
+<h3>Version 0.0.15</h3>
+<ul>
+  <li>Maintenance release. No changes to how the application works.</li>
+</ul>
+<h3>Version 0.0.14</h3>
+<ul>
+  <li>Documentation compares ACEhole with and without ACEholeMod and describes the connection security.</li>
+</ul>
+<h3>Version 0.0.13</h3>
+<ul>
+  <li>ACEholeMod 0.1.1: only direct connections from the same machine are accepted; connections through the network are refused.</li>
+  <li>ACEholeMod 0.1.1: an oversized message closes the connection.</li>
+</ul>
+<h3>Version 0.0.12</h3>
+<ul>
+  <li>The Server Status tab shows whether ACEholeMod is connected or not detected.</li>
+</ul>
+<h3>Version 0.0.11</h3>
+<ul>
+  <li>New optional server mod, ACEholeMod 0.1.0: Players Online and Max Players update live.</li>
+  <li>Global chat now works: it is sent through the mod, or with the gamecast command when the mod is not connected.</li>
+</ul>
+<h3>Version 0.0.10</h3>
+<ul>
+  <li>Only one copy of ACEhole can run. Starting it again brings the open window forward.</li>
+</ul>
+<h3>Version 0.0.9</h3>
+<ul>
+  <li>Stop and Restart now send a real shutdown command and wait up to 180 seconds for the server to save and exit before force-killing it.</li>
+  <li>Server output stays visible while the server shuts down.</li>
+  <li>Closing or exiting ACEhole while the server is running now always asks first.</li>
+</ul>
+<h3>Version 0.0.8</h3>
+<ul>
+  <li>Removed the Microsoft Store packaging, certification and version scripts, and the store link in the About window.</li>
+  <li>Added a versioned backup script.</li>
+</ul>
 <h3>Version 0.0.7</h3>
 <ul>
   <li>Documentation updated with release notes. No changes to how the application works.</li>
@@ -95,8 +132,8 @@ command and press Enter. The last 20 commands are saved in the dropdown for quic
 The history size is configurable in Settings → UI Settings → General.</p>
 
 <h3>Global Chat</h3>
-<p>The <strong>Global Chat</strong> bar sends a broadcast message to all players. The chat
-command format will be confirmed once ACE console command documentation is available.
+<p>The <strong>Global Chat</strong> bar sends a broadcast message to all players. It goes through
+<strong>ACEholeMod</strong> when the mod is connected, otherwise with the <code>gamecast</code> command.
 Chat history (last 20) is persisted across sessions.</p>
 
 <h3>Repeated Line Suppression</h3>
@@ -111,7 +148,7 @@ Future versions will parse additional data from console output.</p>
 
 <table>
   <tr><th>Group</th><th>Fields</th></tr>
-  <tr><td>Server Status</td><td>Server Name, Log File Status</td></tr>
+  <tr><td>Server Status</td><td>Server Name, Log File Status, Mod Status</td></tr>
   <tr><td>Process Monitor</td><td>State, PID, CPU %, RAM</td></tr>
   <tr><td>Population Data</td><td>Players Online, Max Players</td></tr>
   <tr><td>World Data</td><td>In-Game Time (future)</td></tr>
@@ -127,6 +164,34 @@ Future versions will parse additional data from console output.</p>
   <li><strong>Row 2</strong>: State · Uptime · Memory — version right-aligned</li>
 </ul>
 <p>Values are green when populated, orange when zero, gray when server is stopped.</p>
+
+<h2>ACEholeMod</h2>
+<p>An optional ACE server mod that gives ACEhole live data from the running server. Put its
+<code>ACEholeMod</code> folder in the server's mods folder and start the server from ACEhole. The
+console shows <em>Mod connected</em>, and the <strong>Server Status</strong> tab shows
+<strong>Mod: Connected</strong> or <strong>Not detected</strong>. The mod and ACEhole must run on the
+same machine as the same Windows user.</p>
+
+<h3>With and Without the Mod</h3>
+<table>
+  <tr><th>Feature</th><th>Without the mod</th><th>With the mod</th></tr>
+  <tr><td>Start, stop, restart and crash restart</td><td>Yes</td><td>Same</td></tr>
+  <tr><td>Server console, log files and console commands</td><td>Yes</td><td>Same</td></tr>
+  <tr><td>Memory, CPU and uptime</td><td>Yes</td><td>Same</td></tr>
+  <tr><td>Players Online and Max Players</td><td>Shows <code>--</code></td><td>Live, updated every 2 seconds</td></tr>
+  <tr><td>Global chat</td><td>Typed into the server console as <code>gamecast</code></td><td>Sent directly, and a failure is reported</td></tr>
+</table>
+
+<h3>Security</h3>
+<ul>
+  <li>No network port or web address is opened. ACEhole and the mod use a Windows named pipe.</li>
+  <li>Only the Windows user running the server can connect, and only directly from that machine.
+    Connections through the network are refused.</li>
+  <li>There is no password. Another program run by the same Windows user could connect in place of
+    ACEhole. It could read the player counts and send a world broadcast, and nothing else.</li>
+  <li>One connection at a time. A message over 4096 bytes closes the connection, and a broadcast is
+    limited to 500 characters.</li>
+</ul>
 
 <h2>MODs Tab</h2>
 <p>Placeholder for future ACE MOD management. Will include MOD listing, enable/disable
@@ -148,6 +213,8 @@ remains usable while Settings is open. Position is remembered between sessions.<
   <tr><td>Cycles</td><td>Auto-restart on crash</td><td>On</td><td>Restart after unexpected process exit</td></tr>
   <tr><td>Cycles</td><td>Crash restart delay</td><td>5s</td><td>Wait time before auto-restart</td></tr>
 </table>
+<p><code>StopTimeoutSecs</code> in <code>data/config.json</code> (default 180, minimum 30) sets how long Stop
+and Restart wait for the server to exit before force-killing it.</p>
 
 <h3>UI Settings — General</h3>
 <ul>
@@ -227,7 +294,7 @@ A floating window that shows Application and Console logs:</p>
 </div>
 
 <div class="footer">
-  ACEhole v0.0.7 &mdash; Author: Ftuoil Xelrash &mdash; License: GPLv3
+  ACEhole v0.0.15 &mdash; Author: Ftuoil Xelrash &mdash; License: GPLv3
 </div>
 
 </body>
