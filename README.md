@@ -103,15 +103,15 @@ monitors, and auto-restarts the server — with live console output and process 
 ## Requirements
 
 - **Operating System:** Windows 10 or higher
-- **Framework:** .NET 8.0 Runtime
+- **Framework:** .NET 10.0 Runtime
 - **ACE Server:** `ACE.Server.exe` with a valid configuration
 
 ## Building from Source
 
 ### Prerequisites
 
-- Visual Studio 2022 or later
-- .NET 8.0 SDK
+- Visual Studio 2026 or later
+- .NET 10.0 SDK
 
 ### Build Steps
 
@@ -120,7 +120,7 @@ monitors, and auto-restarts the server — with live console output and process 
    ```bash
    msbuild ACEhole.sln /p:Configuration=Release
    ```
-3. Compiled executable: `bin\Release\net8.0-windows10.0.17763.0\ACEhole.exe`
+3. Compiled executable: `bin\Release\net10.0-windows10.0.17763.0\ACEhole.exe`
 
 ## Directory Structure
 
