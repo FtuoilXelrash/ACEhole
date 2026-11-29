@@ -1,6 +1,6 @@
 # ACEhole
 
-![Version](https://img.shields.io/badge/version-0.0.7-blue.svg)
+![Version](https://img.shields.io/badge/version-0.0.15-blue.svg)
 [![.NET](https://img.shields.io/badge/.NET-10.0-blue.svg)](https://dotnet.microsoft.com/download/dotnet/10.0)
 [![License](https://img.shields.io/badge/license-GPLv3-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows-lightgrey.svg)](https://www.microsoft.com/windows)
@@ -9,9 +9,46 @@ A Windows Forms application for managing and supervising a locally-hosted ACE (A
 Emulator) Dedicated Server. Replaces the batch-file restart loop with a protected GUI that launches,
 monitors, and auto-restarts the server — with live console output and process supervision.
 
-**Current Version:** 0.0.7
+**Current Version:** 0.0.15
 
 ## What's New
+
+### Version 0.0.15
+
+- Maintenance release. No changes to how the application works.
+
+### Version 0.0.14
+
+- Documentation compares ACEhole with and without ACEholeMod and describes the connection security.
+
+### Version 0.0.13
+
+- ACEholeMod 0.1.1: only direct connections from the same machine are accepted; connections through the network are refused.
+- ACEholeMod 0.1.1: an oversized message closes the connection.
+
+### Version 0.0.12
+
+- The Server Status tab shows whether ACEholeMod is connected or not detected.
+
+### Version 0.0.11
+
+- New optional server mod, ACEholeMod 0.1.0: Players Online and Max Players update live.
+- Global chat now works: it is sent through the mod, or with the gamecast command when the mod is not connected.
+
+### Version 0.0.10
+
+- Only one copy of ACEhole can run. Starting it again brings the open window forward.
+
+### Version 0.0.9
+
+- Stop and Restart now send a real shutdown command and wait up to 180 seconds for the server to save and exit before force-killing it.
+- Server output stays visible while the server shuts down.
+- Closing or exiting ACEhole while the server is running now always asks first.
+
+### Version 0.0.8
+
+- Removed the Microsoft Store packaging, certification and version scripts, and the store link in the About window.
+- Added a versioned backup script.
 
 ### Version 0.0.7
 
@@ -31,8 +68,8 @@ monitors, and auto-restarts the server — with live console output and process 
   color-coded by message type (joins, leaves, chat, errors, warnings, saves, mods).
   - **Console Commands** bar — Send any server console command via stdin.
     Responses appear in the console. In-memory history (last 50) in the dropdown.
-  - **Global Chat** bar — Send a global broadcast message to all in-game players via stdin.
-    In-memory history (last 50).
+  - **Global Chat** bar — Send a global broadcast message to all in-game players, through
+    ACEholeMod when it is connected, otherwise with the `gamecast` command. In-memory history (last 50).
   - Consecutive identical lines are collapsed into a suppression notice to keep the console
     readable. Toggleable in Settings → General.
   - Console trim prevents memory growth over days of uptime (circular buffer, 5 000-line cap).
@@ -44,7 +81,7 @@ monitors, and auto-restarts the server — with live console output and process 
   - No command-line arguments are passed — ACE reads all configuration from its own config files.
 
 - **Server Status Tab** — Process-level metrics and future console-parsed data:
-  - **Server Status** — server name, log file status
+  - **Server Status** — server name, log file status, mod status
   - **Process Monitor** — server state, PID, RAM, CPU
   - **Population Data** — Players Online, Max Players
   - **World Data** — In-Game Time (future: from console parsing)
@@ -85,6 +122,31 @@ monitors, and auto-restarts the server — with live console output and process 
   - Floating Log Viewer window (**Log Files** toolbar button or **View → Log Files**): browse App
     and Console logs by date with **live tail** (real-time updates, color-coded, smart auto-scroll).
 
+## ACEholeMod (optional)
+
+A small ACE server mod that gives ACEhole live data from the running server. ACEhole works without
+it. Installation and building: [mod/ACEholeMod](mod/ACEholeMod/README.md).
+
+| Feature | Without the mod | With the mod |
+|---|---|---|
+| Start, stop, restart and crash restart | Yes | Same |
+| Server console, log files and console commands | Yes | Same |
+| Memory, CPU and uptime | Yes | Same |
+| Players Online and Max Players | Shows `--` | Live, updated every 2 seconds |
+| Global chat | Typed into the server console as `gamecast` | Sent directly, and a failure is reported |
+
+The **Server Status** tab shows **Mod: Connected** or **Not detected** while the server runs.
+
+### Security
+
+- No network port or web address is opened. ACEhole and the mod use a Windows named pipe.
+- Only the Windows user running the server can connect, and only directly from that machine.
+  Connections through the network are refused.
+- There is no password. Another program run by the same Windows user could connect in place of
+  ACEhole. It could read the player counts and send a world broadcast, and nothing else.
+- One connection at a time. A message over 4096 bytes closes the connection, and a broadcast is
+  limited to 500 characters.
+
 ## Quick Start
 
 1. Open **View → Settings → Server Settings** and verify:
@@ -103,6 +165,9 @@ monitors, and auto-restarts the server — with live console output and process 
 | Log File Path | `C:\ACE\Logs\FULL\ACE_Log.txt` | ACE server log file to tail |
 | Auto-restart on crash | On | Restart after unexpected process exit |
 | Restart delay (sec) | 5 | Wait time before auto-restart |
+
+One further setting is in `data/config.json` only: `StopTimeoutSecs` (default 180, minimum 30),
+how long Stop and Restart wait for the server to exit before force-killing it.
 
 **UI Settings tab (General / Windows sub-tabs):**
 - General: Theme (Light / Dark / System), time format, minimize to tray, auto-refresh Server
