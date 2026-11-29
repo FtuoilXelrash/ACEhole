@@ -1,6 +1,6 @@
 # ACEhole
 
-![Version](https://img.shields.io/badge/version-0.0.6-blue.svg)
+![Version](https://img.shields.io/badge/version-0.0.7-blue.svg)
 [![.NET](https://img.shields.io/badge/.NET-10.0-blue.svg)](https://dotnet.microsoft.com/download/dotnet/10.0)
 [![License](https://img.shields.io/badge/license-GPLv3-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows-lightgrey.svg)](https://www.microsoft.com/windows)
@@ -9,7 +9,21 @@ A Windows Forms application for managing and supervising a locally-hosted ACE (A
 Emulator) Dedicated Server. Replaces the batch-file restart loop with a protected GUI that launches,
 monitors, and auto-restarts the server — with live console output and process supervision.
 
-**Current Version:** 0.0.6
+**Current Version:** 0.0.7
+
+## What's New
+
+### Version 0.0.7
+
+- Documentation updated with release notes. No changes to how the application works.
+
+### Version 0.0.6
+
+- Upgraded to .NET 10.0 to match the ACE server requirement. Building from source now needs
+  Visual Studio 2026 and the .NET 10.0 SDK.
+- Default paths are now `C:\ACE\ACE.Server.exe` and `C:\ACE\Logs\FULL\ACE_Log.txt`. Saved
+  settings are not changed.
+- The MSIX package version now matches the application version.
 
 ## Features
 
