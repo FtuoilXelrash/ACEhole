@@ -3,7 +3,7 @@
 An ACE server mod that connects the ACEhole server manager to a running server. ACEhole works
 without it; the mod adds live data and controls that console commands cannot provide well.
 
-**Version:** 0.1.1
+**Version:** 0.2.0
 
 ## What It Does
 
@@ -42,8 +42,8 @@ the server's mods folder, then start the server.
 
 ## Connection
 
-A Windows named pipe called `ACEholeMod`, limited to the current Windows user. No network port is
-opened. Each message is one line of JSON.
+A Windows named pipe called `ACEholeMod`. No network port is opened. Each message is one line of
+JSON, at most 4096 bytes.
 
 | Direction | `type` | Fields |
 |---|---|---|
@@ -54,3 +54,24 @@ opened. Each message is one line of JSON.
 
 Server data is read and changed on the server's world thread. The connection runs in the
 background. One manager can connect at a time.
+
+## Security
+
+| Protection | Detail |
+|---|---|
+| Same user only | The pipe grants access to the Windows user running the server and denies network sign-ins |
+| Same machine only | A connection that arrives through the network path is refused, even from this machine |
+| Message size | A message over 4096 bytes closes the connection |
+| Limited actions | A connected program can read player counts and send a world broadcast of up to 500 characters |
+
+There is no password. Any program run by the same Windows user can connect when ACEhole is not
+connected. Connections from a second machine are covered by the first two protections; they have
+only been tested from one machine.
+
+## With and Without the Mod
+
+| Feature | Without | With |
+|---|---|---|
+| Players online and session limit in ACEhole | Not shown | Live |
+| Global chat from ACEhole | `gamecast` console command | Sent directly, with failure reported |
+| Everything else in ACEhole | Works | Same |
