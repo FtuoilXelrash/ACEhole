@@ -1,5 +1,5 @@
 ACEhole - ACE Asheron's Call Server Manager
-Version 0.0.5
+Version 0.0.6
 Author: Ftuoil Xelrash
 ===========================================
 
@@ -10,8 +10,8 @@ launches, monitors, and auto-restarts the server with live console output.
 QUICK START
 -----------
 1. Open View -> Settings -> Server Settings
-2. Set the ACE Executable path (default: Z:\ACE TEST\ACE.Server.exe)
-3. Set the Log File Path (default: Z:\ACE TEST\Logs\FULL\ACE_Log.txt)
+2. Set the ACE Executable path (default: C:\ACE\ACE.Server.exe)
+3. Set the Log File Path (default: C:\ACE\Logs\FULL\ACE_Log.txt)
 4. Click Start Server
 
 KEY FEATURES
