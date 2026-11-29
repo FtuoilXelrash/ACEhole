@@ -43,11 +43,11 @@ For full documentation see docs\ACEhole.html
 REQUIREMENTS
 ------------
 - Windows 10 or higher
-- .NET 8.0 Runtime
+- .NET 10.0 Runtime
 - ACE Dedicated Server installed and configured
 
 BUILD FROM SOURCE
 -----------------
-- Visual Studio 2022 or later
-- .NET 8.0 SDK
+- Visual Studio 2026 or later
+- .NET 10.0 SDK
 - Open ACEhole.sln and build
