@@ -28,7 +28,7 @@ namespace ACEhole
         public TimeSpan CpuTime       { get; set; }
     }
 
-    public class ProcessManager : IDisposable
+    public partial class ProcessManager : IDisposable
     {
         private const string StopCommand            = "stop-now";
         private const int    StopNoticeSecs         = 10;
@@ -51,6 +51,7 @@ namespace ACEhole
         private CancellationTokenSource _cts;
         private bool _intentionalStop = false;
         private bool _disposed        = false;
+        private readonly SynchronizationContext _context = SynchronizationContext.Current;
 
         // Strip ANSI/VT escape sequences
         private static readonly Regex _ansiRegex =
@@ -61,12 +62,15 @@ namespace ACEhole
 
         // ── Public API ─────────────────────────────────────────────────
 
-        public async Task StartServerAsync()
+        public Task StartServerAsync() => StartAsync(true, null);
+
+        public async Task StartAsync(bool runBackups, ICollection<Guid> alreadyRun)
         {
-            if (IsRunning) { Logger.Warning("StartServerAsync: already running."); return; }
+            if (IsRunning) { Logger.Warning("StartAsync: already running."); return; }
+            if (_closing || _preparing || WaitingForBackups) { Logger.Warning("StartAsync: waiting for a backup."); return; }
 
             _intentionalStop = false;
-            _cts = new CancellationTokenSource();
+            var run = _cts = new CancellationTokenSource();
 
             Logger.Info("=== Server start sequence ===");
             Logger.Debug($"  Exe:     {_config.Server.AceExePath}");
@@ -74,6 +78,12 @@ namespace ACEhole
 
             try
             {
+                if (runBackups)
+                {
+                    await BackUpBeforeStartAsync(alreadyRun, run.Token);
+                    if (run.IsCancellationRequested || _closing || IsRunning) return;
+                }
+
                 LaunchServer();
             }
             catch (OperationCanceledException)
@@ -87,22 +97,28 @@ namespace ACEhole
                 Logger.Error("StartServerAsync failed", ex);
                 SetState(ServerState.Stopped);
             }
-
-            await Task.CompletedTask;
         }
 
-        public async Task StopServerAsync()
+        public Task StopServerAsync() => StopAsync(true);
+
+        public async Task<List<Guid>> StopAsync(bool runBackups)
         {
-            Logger.Info($"StopServerAsync — IsRunning={IsRunning}");
-            if (State == ServerState.Stopping) return;
+            Logger.Info($"StopAsync — IsRunning={IsRunning}");
+            if (State == ServerState.Stopping) return new List<Guid>();
 
             _intentionalStop = true;
 
-            if (!IsRunning) { _cts?.Cancel(); SetState(ServerState.Stopped); return; }
+            if (!IsRunning) { _cts?.Cancel(); SetState(ServerState.Stopped); return new List<Guid>(); }
 
             SetState(ServerState.Stopping);
-            OnOutput($"[ACEhole] Sending '{StopCommand}' to server. Waiting for it to save and exit...");
-            SendCommand(StopCommand);
+
+            if (await EndCountdownAsync())
+            {
+                OnOutput($"[ACEhole] Sending '{StopCommand}' to server. Waiting for it to save and exit...");
+                SendCommand(StopCommand);
+            }
+            else
+                OnOutput("[ACEhole] The server is already shutting down. Waiting for it to save and exit...");
 
             int timeout = Math.Max(MinimumStopTimeoutSecs, _config.Server.StopTimeoutSecs);
             var watch = Stopwatch.StartNew();
@@ -129,6 +145,8 @@ namespace ACEhole
             _cts?.Cancel();
             Logger.Info("Server stopped.");
             SetState(ServerState.Stopped);
+
+            return runBackups ? await BackUpAfterShutdownAsync() : new List<Guid>();
         }
 
         public void ForceStop()
@@ -136,6 +154,7 @@ namespace ACEhole
             if (!IsRunning) return;
 
             _intentionalStop = true;
+            _planned = false;
             OnOutput("[ACEhole] Force stop: ending the server process. Anything not saved is lost.");
             Logger.Warning("Force stop requested.");
             try { _process.Kill(); } catch (Exception ex) { Logger.Warning($"Kill failed: {ex.Message}"); }
@@ -145,9 +164,10 @@ namespace ACEhole
         {
             Logger.Info("Restart requested.");
             SetState(ServerState.Restarting);
-            await StopServerAsync();
+            var ran = await StopAsync(true);
+            if (_closing) return;
             await Task.Delay(_config.Server.RestartDelaySecs * 1000);
-            await StartServerAsync();
+            await StartAsync(true, ran);
         }
 
         public void SendCommand(string command)
@@ -205,6 +225,7 @@ namespace ACEhole
         private void LaunchServer()
         {
             SetState(ServerState.Starting);
+            ResetCountdown();
 
             string aceDir = Path.GetDirectoryName(_config.Server.AceExePath);
 
@@ -267,6 +288,7 @@ namespace ACEhole
 
                 OnOutput(line);
                 Logger.LogConsole(line);
+                WatchShutdown(line);
             }
 
             string reading = null;
@@ -335,7 +357,16 @@ namespace ACEhole
             Logger.Info($"Server exited. Code={code}  Intentional={_intentionalStop}");
             ServerExited?.Invoke(this, code);
 
-            if (!_intentionalStop && _config.Server.AutoRestartOnCrash)
+            bool planned = TakePlannedExit();
+            CountdownChanged?.Invoke(this, EventArgs.Empty);
+
+            if (!_intentionalStop && planned)
+            {
+                OnOutput("[ACEhole] The server shut down as planned. Starting it again...");
+                if (_context != null) _context.Post(_ => { _ = CompleteRestartAsync(); }, null);
+                else _ = CompleteRestartAsync();
+            }
+            else if (!_intentionalStop && _config.Server.AutoRestartOnCrash)
             {
                 SetState(ServerState.Crashed);
                 int delay = _config.Server.RestartDelaySecs;
@@ -344,7 +375,7 @@ namespace ACEhole
                 _ = Task.Run(async () =>
                 {
                     await Task.Delay(delay * 1000);
-                    if (!_intentionalStop) { Logger.Info("Auto-restart."); await StartServerAsync(); }
+                    if (!_intentionalStop) { Logger.Info("Auto-restart."); await StartAsync(false, null); }
                 });
             }
             else if (!_intentionalStop)
@@ -367,6 +398,7 @@ namespace ACEhole
         {
             if (_disposed) return;
             _disposed = true;
+            _closing = true;
             _cts?.Cancel();
             try { if (IsRunning) _process?.Kill(); } catch { }
             _process?.Dispose();
