@@ -109,7 +109,7 @@ Things to know:
 ## ACEholeMod (optional)
 
 A small ACE server mod that connects ACEhole to the running server. ACEhole works without it.
-Installation and building: [mod/ACEholeMod](mod/ACEholeMod/README.md). Update the mod and ACEhole
+Installation and building: [source/ACEholeMod](source/ACEholeMod/README.md). Update the mod and ACEhole
 together.
 
 | Feature | Without the mod | With the mod |
