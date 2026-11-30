@@ -26,6 +26,7 @@ namespace ACEhole
         private readonly Dictionary<Guid, CancellationTokenSource>    _active  = new Dictionary<Guid, CancellationTokenSource>();
         private readonly HashSet<Guid>                                _running = new HashSet<Guid>();
         private readonly Dictionary<Guid, (int Attempt, DateTime Due)> _retries = new Dictionary<Guid, (int, DateTime)>();
+        private readonly Dictionary<Guid, Task>                        _done    = new Dictionary<Guid, Task>();
         private bool _shutDown;
 
         public event EventHandler Changed;
@@ -103,7 +104,9 @@ namespace ACEhole
 
             _retries.Remove(job.Id);
             using var cancel = new CancellationTokenSource();
+            var finished = new TaskCompletionSource();
             _active[job.Id] = cancel;
+            _done[job.Id] = finished.Task;
             Changed?.Invoke(this, EventArgs.Empty);
             bool entered = false;
 
@@ -164,10 +167,43 @@ namespace ACEhole
             {
                 _running.Remove(job.Id);
                 _active.Remove(job.Id);
+                _done.Remove(job.Id);
                 if (entered) _gate.Release();
                 if (_running.Count == 0) Progress = "";
+                finished.SetResult();
                 if (!_shutDown) Changed?.Invoke(this, EventArgs.Empty);
             }
+        }
+
+        public async Task<List<Guid>> RunForServerAsync(bool startingUp, ICollection<Guid> alreadyRun, CancellationToken ct)
+        {
+            var ran = new List<Guid>();
+            var jobs = Settings.Jobs.Where(j => j.Enabled && !j.StopServer &&
+                (startingUp ? j.RunBeforeStart : j.RunAfterShutdown) &&
+                (alreadyRun == null || !alreadyRun.Contains(j.Id))).ToList();
+
+            foreach (var job in jobs)
+            {
+                if (_shutDown || ct.IsCancellationRequested) break;
+
+                while (_done.TryGetValue(job.Id, out var earlier))
+                    await earlier;
+
+                if (_shutDown || ct.IsCancellationRequested) break;
+
+                using (ct.Register(() => Cancel(job)))
+                    await RunAsync(job, startingUp ? "before server start-up" : "after server shutdown");
+
+                ran.Add(job.Id);
+            }
+
+            return ran;
+        }
+
+        public void CancelAll()
+        {
+            foreach (var source in _active.Values.ToArray())
+                source.Cancel();
         }
 
         public void Cancel(BackupJob job)
