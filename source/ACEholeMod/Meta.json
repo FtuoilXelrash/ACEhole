@@ -1,0 +1,9 @@
+{
+    "Name": "ACEholeMod",
+    "Author": "Ftuoil Xelrash",
+    "Description": "Connects the ACEhole server manager to a running ACE server",
+    "Version": "0.2.0",
+    "Enabled": true,
+    "HotReload": true,
+    "RegisterCommands": false
+}
