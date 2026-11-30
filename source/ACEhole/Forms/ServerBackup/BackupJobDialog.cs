@@ -36,6 +36,8 @@ namespace ACEhole
         private readonly NumericUpDown          _keepCount;
         private readonly CheckBox               _stop;
         private readonly NumericUpDown          _warn;
+        private readonly CheckBox               _beforeStart;
+        private readonly CheckBox               _afterShutdown;
         private readonly CheckBox               _alertSuccess;
         private readonly CheckBox               _alertFailure;
 
@@ -135,11 +137,19 @@ namespace ACEhole
             Label(server, "Without this, the backup runs while the server is up. The databases hold what the\r\n" +
                           "server has saved so far.", 34, 78);
 
-            _alertSuccess = Check(server, "Tray alert when this backup succeeds", 14, 140, job.AlertOnSuccess);
-            _alertFailure = Check(server, "Tray alert when this backup fails", 14, 168, job.AlertOnFailure);
+            _beforeStart   = Check(server, "Run this job before server start-up", 14, 134, job.RunBeforeStart);
+            _afterShutdown = Check(server, "Run this job after server shutdown", 14, 160, job.RunAfterShutdown);
+            Label(server, "For starts and stops made in ACEhole, not crash restarts.\r\n" +
+                          "The server waits for the backup, and still starts if it fails.\r\n" +
+                          "A restart runs a job once. These cannot be used with stopping the server.", 34, 188);
+
+            _alertSuccess = Check(server, "Tray alert when this backup succeeds", 14, 258, job.AlertOnSuccess);
+            _alertFailure = Check(server, "Tray alert when this backup fails", 14, 286, job.AlertOnFailure);
 
             _schedule.SelectedIndexChanged += (s, e) => UpdateEnabled();
             _stop.CheckedChanged += (s, e) => UpdateEnabled();
+            _beforeStart.CheckedChanged += (s, e) => UpdateEnabled();
+            _afterShutdown.CheckedChanged += (s, e) => UpdateEnabled();
             _schedule.SelectedIndex = (int)job.Schedule;
             UpdateEnabled();
 
@@ -169,6 +179,11 @@ namespace ACEhole
             _time.Enabled     = type == BackupScheduleType.Daily || type == BackupScheduleType.Weekly;
             _missed.Enabled   = type != BackupScheduleType.Manual;
             _warn.Enabled     = _stop.Checked;
+
+            bool withServer = _beforeStart.Checked || _afterShutdown.Checked;
+            _stop.Enabled = !withServer || _stop.Checked;
+            _beforeStart.Enabled = !_stop.Checked || _beforeStart.Checked;
+            _afterShutdown.Enabled = !_stop.Checked || _afterShutdown.Checked;
             foreach (var day in _days) day.Enabled = type == BackupScheduleType.Weekly;
         }
 
@@ -209,6 +224,8 @@ namespace ACEhole
             job.KeepCount       = (int)_keepCount.Value;
             job.StopServer      = _stop.Checked;
             job.WarnMinutes     = (int)_warn.Value;
+            job.RunBeforeStart  = _beforeStart.Checked;
+            job.RunAfterShutdown = _afterShutdown.Checked;
             job.AlertOnSuccess  = _alertSuccess.Checked;
             job.AlertOnFailure  = _alertFailure.Checked;
         }
