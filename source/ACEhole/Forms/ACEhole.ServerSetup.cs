@@ -5,12 +5,44 @@ using System.Windows.Forms;
 
 namespace ACEhole
 {
-    public partial class Main_Win
+    public partial class Main_Win : IRestartTarget
     {
         private ServerConfigPanel _serverConfigPanel;
         private TabControl        _serverConfigTabs;
         private TabPage           tab_ConfigFile;
         private ManualRestartPanel _manualRestartPanel;
+        private ScheduledRestartsPanel _scheduledRestartsPanel;
+        private System.Windows.Forms.Timer _restartTimer;
+
+        bool IRestartTarget.Running  => _processManager != null && _processManager.IsRunning && _processManager.State == ServerState.Running;
+        bool IRestartTarget.Counting => _processManager != null && _processManager.ShutdownCounting;
+        bool IRestartTarget.Held     => ServerHeld;
+
+        string IRestartTarget.Restart(int seconds, string message) => _processManager.BeginCountdownRestart(seconds, message);
+
+        private void SetupScheduledRestarts(TabPage tab)
+        {
+            var store = new RestartStore(Path.Combine(AppPaths.DataDirectory, "restarts.json"));
+            if (store.Error != null) Logger.Warning(store.Error);
+
+            var scheduler = new RestartScheduler(store, this);
+            scheduler.Logged += text =>
+            {
+                Logger.Info(text);
+                AppendConsole($"[ACEhole] {text}", Color.FromArgb(255, 193, 7));
+            };
+
+            _scheduledRestartsPanel = new ScheduledRestartsPanel(store, () => _processManager);
+            tab.Controls.Add(_scheduledRestartsPanel);
+
+            _restartTimer = new System.Windows.Forms.Timer { Interval = 2000 };
+            _restartTimer.Tick += (s, e) =>
+            {
+                scheduler.Tick(DateTime.Now);
+                _scheduledRestartsPanel.RefreshList();
+            };
+            Shown += (s, e) => _restartTimer.Start();
+        }
 
         private void SetupServerConfigTab()
         {
@@ -37,8 +69,10 @@ namespace ACEhole
                 Path.Combine(AppPaths.DataDirectory, "configbackups"));
             tab_ConfigFile.Controls.Add(_serverConfigPanel);
 
-            _manualRestartPanel = new ManualRestartPanel(() => _processManager, () => _config?.Server, () => _backupHoldsServer);
+            _manualRestartPanel = new ManualRestartPanel(() => _processManager, () => _config?.Server, () => ServerHeld);
             tab_Manual.Controls.Add(_manualRestartPanel);
+
+            SetupScheduledRestarts(tab_Scheduled);
 
             _serverConfigTabs.Controls.AddRange(new TabPage[] { tab_ConfigFile, tab_Restarts, tab_DynamicOpts });
             tab_ServerConfig.Controls.Add(_serverConfigTabs);
