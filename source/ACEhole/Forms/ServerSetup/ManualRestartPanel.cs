@@ -65,6 +65,7 @@ namespace ACEhole
             _timer = new Timer { Interval = 1000 };
             _timer.Tick += (s, e) => { if (Visible) UpdateState(); };
             _timer.Start();
+            UpdateState();
         }
 
         public void Remember()
@@ -111,7 +112,7 @@ namespace ACEhole
             }
             else if (server != null && server.State == ServerState.Restarting) text = "Restarting...";
             else if (server != null && server.State == ServerState.Stopping) text = "Stopping...";
-            else if (held) text = "A backup has the server stopped.";
+            else if (held) text = "Waiting for a backup.";
             else if (running) text = "No restart is counting down.";
             else text = "The server is not running.";
 
