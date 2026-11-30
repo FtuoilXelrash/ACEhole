@@ -1,4 +1,4 @@
-ACEhole 0.0.21
+ACEhole 0.0.23
 ==============
 
 A Windows Forms application for managing and supervising a locally-hosted ACE (Asheron's Call
@@ -92,7 +92,8 @@ Patches             The server functions the selected   Yes
                     mod changes
 Conflict Radar      Functions changed by more than one  Yes
                     mod. Check marks those a mod can
-                    skip or rewrite
+                    skip or rewrite; Mark Reviewed
+                    clears ones you have looked at
 Commands            The mod's commands. Double-click    Yes
                     puts one in the console box
 Install Zip         Installs or updates a mod, keeping  No
@@ -112,8 +113,10 @@ Things to know:
 - Saving settings from the form removes comments in the file. The text view keeps them.
 - ACEholeMod cannot be turned off or restarted from ACEhole.
 - Conflict Radar shows shared functions. Sharing is not proof of a conflict.
+- A reviewed function returns to Check if a patch on it is added, removed, renamed or changes type.
+  A code change inside an existing patch is not detected.
 - Build or staging scripts that replace Meta.json also reset the on or off choice.
-- Mod backups and profiles are kept in ACEhole's data folder.
+- Mod backups, profiles and reviewed functions are kept in ACEhole's data folder.
 
 ACEHOLEMOD (OPTIONAL)
 =====================
