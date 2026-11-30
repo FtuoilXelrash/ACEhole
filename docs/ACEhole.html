@@ -31,7 +31,7 @@
 
 <div class="header">
   <h1>ACEhole</h1>
-  <div class="sub">ACE Asheron's Call Server Manager &mdash; User Guide &mdash; Version 0.0.30</div>
+  <div class="sub">ACE Asheron's Call Server Manager &mdash; User Guide &mdash; Version 0.0.37</div>
 </div>
 
 <div class="content">
@@ -227,7 +227,24 @@ marks those <code>Config.js</code> uses. The database server's own <code>informa
     keeps every backup. Old backups are removed only after a new one succeeds.</li>
   <li><strong>Stop the server</strong> — warns players, stops the server, backs up and starts it again. A server
     that was already stopped stays stopped.</li>
+  <li><strong>Run this job before server start-up</strong> — the server waits for the backup, then starts.</li>
+  <li><strong>Run this job after server shutdown</strong> — runs once the server has exited. A restart waits for it.</li>
   <li><strong>Alerts</strong> — tray messages on failure or success.</li>
+</ul>
+
+<h3>Start-up and Shutdown Jobs</h3>
+<ul>
+  <li>Both options are off for a new job. A job can use them with a schedule, or with <strong>Only when I choose</strong>.</li>
+  <li>They run for Start, Stop and Restart in ACEhole, including Manual and Scheduled Restarts. They do not run for a
+    crash and auto-restart, for a shutdown started in the console or in game, when Windows is shutting down, or
+    around a backup job that stops the server.</li>
+  <li>A restart runs a job once, even with both ticked.</li>
+  <li>The server still starts if a backup fails. Several jobs run one after another.</li>
+  <li>To skip one, select it on the Backups tab and choose <strong>Cancel</strong>. <strong>Stop Server</strong>
+    calls off a start that is waiting.</li>
+  <li><strong>Stop Server and Exit</strong> waits for the shutdown backups. Close ACEhole again to skip them.</li>
+  <li>Disabled jobs do not run. Pausing schedules does not affect these.</li>
+  <li>A job that stops the server cannot use them.</li>
 </ul>
 
 <h3>Things to Know</h3>
@@ -250,8 +267,40 @@ run, and the zips in <code>Nightly\</code>. Each zip has the folders <code>datab
 <code>mods</code>, <code>dat</code> and <code>folders</code>, as ticked.</p>
 
 <h2>Server Configuration Tab</h2>
-<p>Placeholder for future ACE server configuration editing. Will include tabs for
-scheduled operations, static options, and dynamic server settings via console commands.</p>
+
+<h3>Server Config</h3>
+<p>Lists every setting in the server's <code>Config.js</code>, including any a custom server adds.</p>
+<ul>
+  <li><strong>Search</strong> narrows the list, and the box below it shows the comment the file holds for the selected setting.</li>
+  <li>Double-click a value to change it, then <strong>Save Changes</strong>. Only the changed values are rewritten, so
+    comments and layout are kept.</li>
+  <li>A value must keep its kind: a number stays a number, and true or false stays true or false.</li>
+  <li>Passwords are hidden. Tick <strong>Show passwords</strong> to see or change them.</li>
+  <li><strong>Refresh</strong> reads the file again. The tab also says when the file changed after the server started.</li>
+  <li><strong>Undo Last Save</strong> puts the file back as it was before the last save made here. The last 20 copies are
+    kept in <code>data\configbackups</code>; they hold your passwords.</li>
+  <li>Adding or removing settings or list entries needs a text editor.</li>
+  <li>The server reads <code>Config.js</code> when it starts, so restart it to apply changes.</li>
+</ul>
+<h3>Server Restarts: Manual Restart</h3>
+<ul>
+  <li><strong>Restart</strong> warns players for the minutes you set (5 by default), with an optional message. ACE shows
+    its own countdown, shuts down, and ACEhole starts it again. This is not treated as a crash.</li>
+  <li><strong>Restart Now</strong> ends a running countdown and restarts at once.</li>
+  <li><strong>Cancel Restart</strong> works until the countdown ends. ACE's usual shutdown delay from
+    <code>Config.js</code> is put back. A cancel typed in the console or in game is noticed too.</li>
+  <li><strong>Stop Server</strong> during a countdown ends it first, then stops the server.</li>
+</ul>
+
+<h3>Server Restarts: Scheduled Restarts</h3>
+<p>Add restarts by day and time, each with its own warning time and message. The server restarts at the time
+shown, and the warning counts down before it. <strong>Cancel Restart</strong> stops the one counting down.</p>
+<ul>
+  <li>Restarts happen only while ACEhole is open and the server is running.</li>
+  <li>A missed restart is not made up. One is also skipped if a countdown is already running or a backup has the
+    server stopped, and the console says why.</li>
+  <li>These are separate from backup jobs.</li>
+</ul>
 
 <h2>Settings Dialog</h2>
 <p>Open via <strong>View → Settings</strong>. The dialog is modeless — the main window
@@ -338,6 +387,8 @@ there is no <code>data</code> folder yet and an earlier version left one in
   <tr><th>Path</th><th>Contents</th></tr>
   <tr><td><code>data\config.json</code></td><td>Application settings</td></tr>
   <tr><td><code>data\backups.json</code></td><td>Backup jobs and backup settings</td></tr>
+  <tr><td><code>data\configbackups\</code></td><td>Earlier copies of the server's <code>Config.js</code></td></tr>
+  <tr><td><code>data\restarts.json</code></td><td>Scheduled restarts</td></tr>
   <tr><td><code>data\modbackups\</code></td><td>Saved mod versions and settings files</td></tr>
   <tr><td><code>data\modprofiles.json</code></td><td>Mod profiles</td></tr>
   <tr><td><code>data\modreviews.json</code></td><td>Reviewed Conflict Radar functions</td></tr>
@@ -356,7 +407,7 @@ there is no <code>data</code> folder yet and an earlier version left one in
 </div>
 
 <div class="footer">
-  ACEhole v0.0.30 &mdash; Author: Ftuoil Xelrash &mdash; License: GPLv3
+  ACEhole v0.0.37 &mdash; Author: Ftuoil Xelrash &mdash; License: GPLv3
 </div>
 
 </body>

@@ -1,14 +1,16 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace ACEhole
 {
-    public partial class Main_Win : IBackupServer
+    public partial class Main_Win : IBackupServer, IServerBackups
     {
         private BackupScheduler               _backups;
         private BackupsPanel                  _backupsPanel;
@@ -20,8 +22,16 @@ namespace ACEhole
         ServerState IBackupServer.State       => _processManager.State;
         bool        IBackupServer.AutoRestart => _config.Server.AutoRestartOnCrash;
 
-        Task IBackupServer.StopAsync()  => _processManager.StopServerAsync();
-        Task IBackupServer.StartAsync() => _processManager.StartServerAsync();
+        Task IBackupServer.StopAsync()  => _processManager.StopAsync(false);
+        Task IBackupServer.StartAsync() => _processManager.StartAsync(false, null);
+
+        Task<List<Guid>> IServerBackups.AfterShutdownAsync()
+            => _backups.RunForServerAsync(false, null, CancellationToken.None);
+
+        Task IServerBackups.BeforeStartAsync(ICollection<Guid> alreadyRun, CancellationToken ct)
+            => _backups.RunForServerAsync(true, alreadyRun, ct);
+
+        private bool ServerHeld => _backupHoldsServer || (_processManager != null && _processManager.WaitingForBackups);
 
         void IBackupServer.Hold(bool held)
         {
@@ -156,7 +166,20 @@ namespace ACEhole
                     MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
                 return false;
 
+            _processManager.PrepareToClose();
             _backups.Shutdown();
+            return true;
+        }
+
+        private bool ConfirmBackupCancel()
+        {
+            if (_backups == null || !_backups.Active) return true;
+
+            if (MessageBox.Show("A backup is in progress. Cancel it and stop the server?", "Backup Running",
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+                return false;
+
+            _backups.CancelAll();
             return true;
         }
     }

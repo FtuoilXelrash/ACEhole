@@ -1,6 +1,6 @@
 # ACEhole
 
-![Version](https://img.shields.io/badge/version-0.0.30-blue.svg)
+![Version](https://img.shields.io/badge/version-0.0.37-blue.svg)
 [![.NET](https://img.shields.io/badge/.NET-10.0-blue.svg)](https://dotnet.microsoft.com/download/dotnet/10.0)
 [![License](https://img.shields.io/badge/license-GPLv3-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows-lightgrey.svg)](https://www.microsoft.com/windows)
@@ -9,7 +9,7 @@ A Windows Forms application for managing and supervising a locally-hosted ACE (A
 Emulator) Dedicated Server. Replaces the batch-file restart loop with a protected GUI that launches,
 monitors, and auto-restarts the server — with live console output and process supervision.
 
-**Current Version:** 0.0.30
+**Current Version:** 0.0.37
 
 ## Features
 
@@ -46,6 +46,9 @@ monitors, and auto-restarts the server — with live console output and process 
 
 - **Backups Tab** — Back up databases and server files, by hand or on a schedule. See
   [Backups Tab](#backups-tab).
+
+- **Server Configuration Tab** — View and change the server's `Config.js`. See
+  [Server Configuration Tab](#server-configuration-tab).
 
 - **Always-visible Status Bar** — 2-row panel at the bottom of every tab:
   - Row 1: `Players Online`
@@ -151,7 +154,23 @@ Options for each job:
   every backup. Old backups are removed only after a new one succeeds.
 - **Stop the server** — warns players, stops the server, backs up and starts it again. A server that was
   already stopped stays stopped.
+- **Run this job before server start-up** — the server waits for the backup, then starts.
+- **Run this job after server shutdown** — runs once the server has exited. A restart waits for it.
 - **Alerts** — tray messages on failure or success.
+
+Start-up and shutdown jobs:
+
+- Both options are off for a new job. A job can use them with a schedule, or with **Only when I choose**.
+- They run for Start, Stop and Restart in ACEhole, including Manual and Scheduled Restarts. They do not
+  run for a crash and auto-restart, for a shutdown started in the console or in game, when Windows is
+  shutting down, or around a backup job that stops the server.
+- A restart runs a job once, even with both ticked.
+- The server still starts if a backup fails. Several jobs run one after another.
+- To skip one, select it on the Backups tab and choose **Cancel**. **Stop Server** calls off a start that
+  is waiting.
+- **Stop Server and Exit** waits for the shutdown backups. Close ACEhole again to skip them.
+- Disabled jobs do not run. Pausing schedules does not affect these.
+- A job that stops the server cannot use them.
 
 Things to know:
 
@@ -175,6 +194,43 @@ Files in the backup folder, for a job called `Nightly`:
 Nightly.log                              one line for each run
 Nightly\Nightly_MM-dd-yyyy_HH-mm-ss.zip  databases\, server\, mods\, dat\ and folders\
 ```
+
+## Server Configuration Tab
+
+### Server Config
+
+Lists every setting in the server's `Config.js`, including any a custom server adds.
+
+- **Search** narrows the list, and the box below it shows the comment the file holds for the selected
+  setting.
+- Double-click a value to change it, then **Save Changes**. Only the changed values are rewritten, so
+  comments and layout are kept.
+- A value must keep its kind: a number stays a number, and true or false stays true or false.
+- Passwords are hidden. Tick **Show passwords** to see or change them.
+- **Refresh** reads the file again. The tab also says when the file changed after the server started.
+- **Undo Last Save** puts the file back as it was before the last save made here. The last 20 copies are
+  kept in `data\configbackups`; they hold your passwords.
+- Adding or removing settings or list entries needs a text editor.
+- The server reads `Config.js` when it starts, so restart it to apply changes.
+
+### Server Restarts: Manual Restart
+
+- **Restart** warns players for the minutes you set (5 by default), with an optional message. ACE shows
+  its own countdown, shuts down, and ACEhole starts it again. This is not treated as a crash.
+- **Restart Now** ends a running countdown and restarts at once.
+- **Cancel Restart** works until the countdown ends. ACE's usual shutdown delay from `Config.js` is put
+  back. A cancel typed in the console or in game is noticed too.
+- **Stop Server** during a countdown ends it first, then stops the server.
+
+### Server Restarts: Scheduled Restarts
+
+Add restarts by day and time, each with its own warning time and message. The server restarts at the time
+shown, and the warning counts down before it. Cancel Restart stops the one counting down.
+
+- Restarts happen only while ACEhole is open and the server is running.
+- A missed restart is not made up. One is also skipped if a countdown is already running or a backup has
+  the server stopped, and the console says why.
+- These are separate from backup jobs.
 
 ## ACEholeMod (optional)
 
@@ -277,7 +333,9 @@ the mod reports an error, and ACEhole still builds.
 ACEhole/
 ├── data/                           # Settings, mod backups, profiles and reviews
 │   ├── config.json                 # Application configuration
-│   └── backups.json                # Backup jobs and backup settings
+│   ├── backups.json                # Backup jobs and backup settings
+│   ├── restarts.json               # Scheduled restarts
+│   └── configbackups/              # Earlier copies of the server's Config.js
 ├── logs/
 │   ├── App/                        # Global app log (always active)
 │   │   └── AppLog_YYYY-MM-DD.log
