@@ -1,4 +1,4 @@
-ACEhole 0.0.23
+ACEhole 0.0.24
 ==============
 
 A Windows Forms application for managing and supervising a locally-hosted ACE (Asheron's Call
@@ -122,7 +122,7 @@ ACEHOLEMOD (OPTIONAL)
 =====================
 
 A small ACE server mod that connects ACEhole to the running server. ACEhole works without it.
-Installation and building: mod/ACEholeMod (mod/ACEholeMod/README.md). Update the mod and ACEhole
+Installation and building: source/ACEholeMod (source/ACEholeMod/README.md). Update the mod and ACEhole
 together.
 
 Feature                       Without the mod                With the mod
