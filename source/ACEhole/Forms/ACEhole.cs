@@ -89,6 +89,7 @@ namespace ACEhole
             _isDark = ThemeManager.ShouldUseDarkMode(_config.Ui.Theme);
             ThemeManager.ApplyTheme(this, _isDark);
             ApplyConsoleColors();
+            SetupConsoleQueue();
 
             this.TopMost       = _config.Ui.MainWindowAlwaysOnTop;
             this.ShowInTaskbar = _config.Ui.MainWindowShowInTaskbar;
@@ -222,13 +223,12 @@ namespace ACEhole
 
         private void ProcessManager_OutputReceived(object sender, string line)
         {
-            if (InvokeRequired) { Invoke(new Action(() => ProcessManager_OutputReceived(sender, line))); return; }
             var type  = ConsoleLineClassifier.Classify(line);
             var color = ConsoleLineClassifier.GetColor(type, _config);
             AppendConsole(line, color);
 
             if (IsModMessage(line))
-                AppendModNotification($"({Logger.GetDisplayTimestamp()}) | {line}\r\n");
+                OnUiThread(() => AppendModNotification($"({Logger.GetDisplayTimestamp()}) | {line}\r\n"));
         }
 
         private void ProcessManager_ServerStarted(object sender, EventArgs e)
@@ -360,7 +360,7 @@ namespace ACEhole
         private int    _suppressedCount    = 0;
         private bool   _pendingNotice      = false;
 
-        private void AppendConsole(string line, Color color)
+        private void ShowConsoleLine(string line, Color color)
         {
             string pattern = ConsoleLineClassifier.ExtractMessagePattern(line);
 
@@ -388,32 +388,6 @@ namespace ACEhole
             _pendingNotice      = false;
 
             DoAppendLine(line, color);
-        }
-
-        private void DoAppendLine(string line, Color color)
-        {
-            if (consoleRTB.Lines.Length > 5000)
-            {
-                int start = consoleRTB.GetFirstCharIndexFromLine(500);
-                consoleRTB.ReadOnly = false;
-                consoleRTB.Select(0, start);
-                consoleRTB.SelectedText = "";
-                consoleRTB.ReadOnly = true;
-            }
-
-            bool atEnd = consoleRTB.SelectionStart >= consoleRTB.TextLength - 1;
-
-            consoleRTB.SelectionStart  = consoleRTB.TextLength;
-            consoleRTB.SelectionLength = 0;
-            consoleRTB.SelectionColor  = Color.FromArgb(100, 100, 100);
-            consoleRTB.AppendText($"({Logger.GetDisplayTimestamp()}) | ");
-
-            consoleRTB.SelectionStart  = consoleRTB.TextLength;
-            consoleRTB.SelectionLength = 0;
-            consoleRTB.SelectionColor  = color;
-            consoleRTB.AppendText(line + Environment.NewLine);
-
-            if (atEnd) { consoleRTB.SelectionStart = consoleRTB.TextLength; consoleRTB.ScrollToCaret(); }
         }
 
         private void ApplyConsoleColors()
@@ -803,6 +777,7 @@ namespace ACEhole
 
             _statusUpdateTimer?.Stop();
             _procMonitorTimer?.Stop();
+            _consoleTimer?.Stop();
             _backupTimer?.Stop();
             _restartTimer?.Stop();
             _processManager?.PrepareToClose();

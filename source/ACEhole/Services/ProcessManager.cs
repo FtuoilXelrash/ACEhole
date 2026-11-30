@@ -36,8 +36,8 @@ namespace ACEhole
         private const int    LogNoticeSecs          = 120;
 
         public ServerState State     { get; private set; } = ServerState.Stopped;
-        public bool IsRunning        => _process != null && !_process.HasExited;
-        public int  Pid              => (_process != null && !_process.HasExited) ? _process.Id : 0;
+        public bool IsRunning        => Alive(_process);
+        public int  Pid              => Alive(_process) ? _process.Id : 0;
 
         public string ControlKey      { get; private set; } = "";
 
@@ -220,6 +220,20 @@ namespace ACEhole
             catch { return TimeSpan.Zero; }
         }
 
+        private static bool Alive(Process process)
+        {
+            if (process == null) return false;
+
+            try
+            {
+                return !process.HasExited;
+            }
+            catch (InvalidOperationException)
+            {
+                return false;
+            }
+        }
+
         // ── Launch ─────────────────────────────────────────────────────
 
         private void LaunchServer()
@@ -254,8 +268,10 @@ namespace ACEhole
             ControlKey = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
             psi.Environment["ACEHOLE_KEY"] = ControlKey;
 
+            var errors = new ErrorOutput(Path.Combine(AppPaths.LogsDirectory, "ServerErrors"));
+
             _process = new Process { StartInfo = psi, EnableRaisingEvents = true };
-            _process.ErrorDataReceived += Process_Error;
+            _process.ErrorDataReceived += (s, e) => Process_Error(errors, e.Data);
             _process.Exited            += Process_Exited;
 
             var tail = new LogTail(_config.Server.LogFilePath);
@@ -342,12 +358,40 @@ namespace ACEhole
 
         // ── Process events ─────────────────────────────────────────────
 
-        private void Process_Error(object sender, DataReceivedEventArgs e)
+        private void Process_Error(ErrorOutput errors, string data)
         {
-            if (e.Data == null) return;
-            string line = $"[STDERR] {e.Data}";
-            OnOutput(line);
-            Logger.Debug(line);
+            if (data == null)
+            {
+                foreach (var line in errors.Finish()) OnOutput(line);
+                if (errors.Total > 0)
+                    Logger.Warning($"The server wrote {errors.Total:N0} error lines.{(errors.SavedFile == null ? "" : $" Saved in {errors.SavedFile}")}");
+                return;
+            }
+
+            if (errors.Total == 0) Logger.Warning($"The server is writing to its error output: {data.Trim()}");
+
+            foreach (var line in errors.Add(data, DateTime.Now))
+            {
+                OnOutput(line);
+                Logger.Debug(line);
+            }
+        }
+
+        public static string DescribeExit(int code)
+        {
+            var known = unchecked((uint)code) switch
+            {
+                0          => "closed normally",
+                0xC00000FD => "stack overflow",
+                0xC0000005 => "access violation",
+                0xC0000374 => "memory corruption",
+                0xC000013A => "closed by Ctrl+C or the console closing",
+                0xE0434352 => "unhandled .NET error",
+                0xFFFFFFFF => "ended by force",
+                _          => "unrecognised exit"
+            };
+
+            return code == 0 ? known : $"{known}, exit code 0x{unchecked((uint)code):X8}";
         }
 
         private void Process_Exited(object sender, EventArgs e)
@@ -357,11 +401,25 @@ namespace ACEhole
             Logger.Info($"Server exited. Code={code}  Intentional={_intentionalStop}");
             ServerExited?.Invoke(this, code);
 
-            bool planned = TakePlannedExit();
+            bool restartWaiting = _planned;
+            bool planned = TakePlannedExit(code);
+            ServerReady = false;
             CountdownChanged?.Invoke(this, EventArgs.Empty);
+
+            if (!_intentionalStop && !planned)
+            {
+                Logger.Warning($"The server stopped unexpectedly: {DescribeExit(code)}.");
+                OnOutput($"[ACEhole] The server stopped unexpectedly: {DescribeExit(code)}.");
+                if (restartWaiting)
+                {
+                    Logger.Warning("The countdown restart did not happen, because the server stopped on its own first.");
+                    OnOutput("[ACEhole] The countdown restart did not happen, because the server stopped on its own first.");
+                }
+            }
 
             if (!_intentionalStop && planned)
             {
+                Logger.Info("Planned restart: the server shut down after the countdown. Starting it again.");
                 OnOutput("[ACEhole] The server shut down as planned. Starting it again...");
                 if (_context != null) _context.Post(_ => { _ = CompleteRestartAsync(); }, null);
                 else _ = CompleteRestartAsync();
@@ -380,6 +438,7 @@ namespace ACEhole
             }
             else if (!_intentionalStop)
             {
+                Logger.Warning("Auto-restart on crash is off, so the server stays stopped.");
                 SetState(ServerState.Crashed);
             }
         }

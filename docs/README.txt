@@ -1,4 +1,4 @@
-ACEhole 0.0.37
+ACEhole 0.0.39
 ==============
 
 A Windows Forms application for managing and supervising a locally-hosted ACE (Asheron's Call
@@ -21,6 +21,9 @@ FEATURES
   - Console trim prevents memory growth over days of uptime (circular buffer, 5 000-line cap).
 
 - Process Supervision — Launch, stop, and restart ACE.Server.exe from the toolbar.
+  - An unexpected exit is recorded with its reason, such as a stack overflow.
+  - A flood of server error lines is summarised in the console, and its start is saved in
+    logs\ServerErrors.
   - While the server is stopping, the Stop button becomes Force Stop, which ends a server that does
     not finish. Anything it has not saved is lost.
   - Crash detection via Process.Exited; configurable auto-restart delay (replaces the batch
@@ -232,6 +235,9 @@ Server Restarts: Manual Restart
 
 - Restart warns players for the minutes you set (5 by default), with an optional message. ACE shows
   its own countdown, shuts down, and ACEhole starts it again. This is not treated as a crash.
+- It is available once the server reports in its log that it has finished starting. If the server does
+  not confirm the countdown within 30 seconds, the restart is cancelled and you are told.
+- A server that stops with an error during the countdown is treated as a crash, not as the restart.
 - Restart Now ends a running countdown and restarts at once.
 - Cancel Restart works until the countdown ends. ACE's usual shutdown delay from Config.js is put
   back. A cancel typed in the console or in game is noticed too.
@@ -369,8 +375,9 @@ DIRECTORY STRUCTURE
     │   │   └── AppLog_YYYY-MM-DD.log
     │   ├── Console/                    # Per-session server console log
     │   │   └── ConsoleLog_YYYY-MM-DD.log
-    │   └── Backups/
-    │       └── Backups.log             # Backup activity
+    │   ├── Backups/
+    │   │   └── Backups.log             # Backup activity
+    │   └── ServerErrors/               # Error output from the server, one file for each run that wrote any
     ├── sounds/                         # Sound notification files
     │   ├── server_start.wav
     │   └── server_stop.wav

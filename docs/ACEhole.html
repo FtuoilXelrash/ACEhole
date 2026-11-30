@@ -31,7 +31,7 @@
 
 <div class="header">
   <h1>ACEhole</h1>
-  <div class="sub">ACE Asheron's Call Server Manager &mdash; User Guide &mdash; Version 0.0.37</div>
+  <div class="sub">ACE Asheron's Call Server Manager &mdash; User Guide &mdash; Version 0.0.39</div>
 </div>
 
 <div class="content">
@@ -84,6 +84,10 @@ the console says so.</p>
 <p><strong>Stop Server</strong> asks the server to save and exit, and waits. While it is stopping, the
 button becomes <strong>Force Stop</strong>, which ends the process at once. Use it for a server that
 does not finish. Anything it has not saved is lost.</p>
+
+<p>An unexpected exit is recorded with its reason, such as a stack overflow. A flood of server error lines is
+summarised in the console, and its start is saved in <code>logs\ServerErrors</code>. If the console cannot keep
+up with output, it says how many lines it left out.</p>
 
 <h3>Console Commands</h3>
 <p>The <strong>Console Commands</strong> bar sends commands to the server via stdin. Type a
@@ -286,6 +290,9 @@ run, and the zips in <code>Nightly\</code>. Each zip has the folders <code>datab
 <ul>
   <li><strong>Restart</strong> warns players for the minutes you set (5 by default), with an optional message. ACE shows
     its own countdown, shuts down, and ACEhole starts it again. This is not treated as a crash.</li>
+  <li>It is available once the server reports in its log that it has finished starting. If the server does not
+    confirm the countdown within 30 seconds, the restart is cancelled and you are told.</li>
+  <li>A server that stops with an error during the countdown is treated as a crash, not as the restart.</li>
   <li><strong>Restart Now</strong> ends a running countdown and restarts at once.</li>
   <li><strong>Cancel Restart</strong> works until the countdown ends. ACE's usual shutdown delay from
     <code>Config.js</code> is put back. A cancel typed in the console or in game is noticed too.</li>
@@ -395,6 +402,7 @@ there is no <code>data</code> folder yet and an earlier version left one in
   <tr><td><code>logs\App\</code></td><td>Application log files</td></tr>
   <tr><td><code>logs\Console\</code></td><td>Server console session logs</td></tr>
   <tr><td><code>logs\Backups\</code></td><td>Backup activity log</td></tr>
+  <tr><td><code>logs\ServerErrors\</code></td><td>Error output from the server</td></tr>
 </table>
 
 <h2>Requirements</h2>
@@ -407,7 +415,7 @@ there is no <code>data</code> folder yet and an earlier version left one in
 </div>
 
 <div class="footer">
-  ACEhole v0.0.37 &mdash; Author: Ftuoil Xelrash &mdash; License: GPLv3
+  ACEhole v0.0.39 &mdash; Author: Ftuoil Xelrash &mdash; License: GPLv3
 </div>
 
 </body>

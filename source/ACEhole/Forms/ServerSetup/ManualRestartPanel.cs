@@ -93,7 +93,8 @@ namespace ACEhole
             bool counting = server != null && server.ShutdownCounting;
             bool held = _held();
 
-            _start.Enabled = running && !counting && !held;
+            bool ready = running && server.ServerReady;
+            _start.Enabled = ready && !counting && !held;
             _now.Enabled = running && !held;
             _cancel.Enabled = running && pending && (server.CountdownDue ?? DateTime.MinValue) > DateTime.Now.AddSeconds(1);
             _minutes.Enabled = _message.Enabled = !counting;
@@ -113,7 +114,7 @@ namespace ACEhole
             else if (server != null && server.State == ServerState.Restarting) text = "Restarting...";
             else if (server != null && server.State == ServerState.Stopping) text = "Stopping...";
             else if (held) text = "Waiting for a backup.";
-            else if (running) text = "No restart is counting down.";
+            else if (running) text = ready ? "No restart is counting down." : "The server is still starting.";
             else text = "The server is not running.";
 
             _state.Text = text;
