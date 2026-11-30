@@ -25,6 +25,8 @@ with any mod.
 
 ## Building
 
+Building `ACEhole.sln` builds this mod along with ACEhole. To build the mod alone:
+
 ```
 dotnet build ACEholeMod.csproj -c Release -p:Platform=x64 -p:ACEBinPath=<your ACE server folder>
 ```

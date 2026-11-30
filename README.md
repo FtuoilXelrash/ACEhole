@@ -1,6 +1,6 @@
 # ACEhole
 
-![Version](https://img.shields.io/badge/version-0.0.24-blue.svg)
+![Version](https://img.shields.io/badge/version-0.0.25-blue.svg)
 [![.NET](https://img.shields.io/badge/.NET-10.0-blue.svg)](https://dotnet.microsoft.com/download/dotnet/10.0)
 [![License](https://img.shields.io/badge/license-GPLv3-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows-lightgrey.svg)](https://www.microsoft.com/windows)
@@ -9,7 +9,7 @@ A Windows Forms application for managing and supervising a locally-hosted ACE (A
 Emulator) Dedicated Server. Replaces the batch-file restart loop with a protected GUI that launches,
 monitors, and auto-restarts the server — with live console output and process supervision.
 
-**Current Version:** 0.0.24
+**Current Version:** 0.0.25
 
 ## Features
 
@@ -185,6 +185,7 @@ how long Stop and Restart wait for the server to exit before force-killing it.
 
 - Visual Studio 2026 or later
 - .NET 10.0 SDK
+- For ACEholeMod only: an ACE server folder containing `ACE.Server.dll`
 
 ### Build Steps
 
@@ -194,6 +195,11 @@ how long Stop and Restart wait for the server to exit before force-killing it.
    msbuild ACEhole.sln /p:Configuration=Release
    ```
 3. Compiled executable: `bin\Release\net10.0-windows10.0.17763.0\ACEhole.exe`
+4. Compiled mod: `source\ACEholeMod\bin\Release\`
+
+The solution builds ACEhole and ACEholeMod together. The mod looks for the ACE server in `C:\ACE`;
+to use another folder, see [source/ACEholeMod](source/ACEholeMod/README.md). Without an ACE server
+the mod reports an error, and ACEhole still builds.
 
 ## Directory Structure
 

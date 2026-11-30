@@ -1,4 +1,4 @@
-ACEhole 0.0.24
+ACEhole 0.0.25
 ==============
 
 A Windows Forms application for managing and supervising a locally-hosted ACE (Asheron's Call
@@ -210,6 +210,7 @@ Prerequisites
 
 - Visual Studio 2026 or later
 - .NET 10.0 SDK
+- For ACEholeMod only: an ACE server folder containing ACE.Server.dll
 
 Build Steps
 -----------
@@ -218,6 +219,11 @@ Build Steps
 2. Build the solution:
        msbuild ACEhole.sln /p:Configuration=Release
 3. Compiled executable: bin\Release\net10.0-windows10.0.17763.0\ACEhole.exe
+4. Compiled mod: source\ACEholeMod\bin\Release\
+
+The solution builds ACEhole and ACEholeMod together. The mod looks for the ACE server in C:\ACE;
+to use another folder, see source/ACEholeMod (source/ACEholeMod/README.md). Without an ACE server
+the mod reports an error, and ACEhole still builds.
 
 DIRECTORY STRUCTURE
 ===================
