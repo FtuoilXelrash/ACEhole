@@ -112,6 +112,17 @@ namespace ACEhole
             _processManager.OutputReceived += ProcessManager_OutputReceived;
             _processManager.ServerStarted  += ProcessManager_ServerStarted;
             _processManager.ServerExited   += ProcessManager_ServerExited;
+            _processManager.Backups = this;
+            _processManager.WaitingChanged += (s, e) => OnUiThread(() =>
+            {
+                UpdateToolbarButtons(_processManager.State);
+                _manualRestartPanel.UpdateState();
+            });
+            _processManager.CountdownChanged += (s, e) => OnUiThread(() =>
+            {
+                _manualRestartPanel.UpdateState();
+                _scheduledRestartsPanel.RefreshList();
+            });
 
             _modClient.Connected      += (s, version) => OnUiThread(() => ModConnected(version));
             _modClient.Disconnected   += (s, e)       => OnUiThread(ModDisconnected);
@@ -181,6 +192,8 @@ namespace ACEhole
 
             UpdateServerStateLabel(state);
             UpdateToolbarButtons(state);
+            _serverConfigPanel?.UpdateState();
+            _manualRestartPanel?.UpdateState();
 
             switch (state)
             {
@@ -335,7 +348,7 @@ namespace ACEhole
             bool canStart   = state == ServerState.Stopped || state == ServerState.Crashed;
             bool canStop    = state == ServerState.Running  || state == ServerState.Starting;
             bool canRestart = state == ServerState.Running;
-            startServerButton.Enabled   = canStart && !_backupHoldsServer;
+            startServerButton.Enabled   = canStart && !ServerHeld;
             stopServerButton.Enabled    = canStop || state == ServerState.Stopping;
             stopServerButton.Text       = state == ServerState.Stopping ? "■  Force Stop" : "■  Stop Server";
             restartServerButton.Enabled = canRestart;
@@ -558,36 +571,10 @@ namespace ACEhole
             if (atEnd) { modNotificationsRTB.SelectionStart = modNotificationsRTB.TextLength; modNotificationsRTB.ScrollToCaret(); }
         }
 
-        // ── Server Configuration Tab (placeholder) ────────────────────────
-        private void SetupServerConfigTab()
-        {
-            var font = new Font("Segoe UI", 9f);
-
-            tab_ServerConfig = new TabPage { Text = "Server Configuration", Name = "tab_ServerConfig", Font = font };
-
-            var serverConfigTabs = new TabControl { Dock = DockStyle.Fill, Font = font };
-            var tab_Scheduled    = new TabPage { Text = "Scheduled",       Font = font };
-            var tab_StaticOpts   = new TabPage { Text = "Static Options",  Font = font };
-            var tab_DynamicOpts  = new TabPage { Text = "Dynamic Options", Font = font };
-
-            var scheduledTabs = new TabControl { Dock = DockStyle.Fill, Font = font };
-            var tab_SchedSub  = new TabPage { Text = "Scheduled", Font = font };
-            var tab_Restarts  = new TabPage { Text = "Restarts",  Font = font };
-            scheduledTabs.Controls.AddRange(new TabPage[] { tab_SchedSub, tab_Restarts });
-            tab_Scheduled.Controls.Add(scheduledTabs);
-
-            serverConfigTabs.Controls.AddRange(new TabPage[] { tab_Scheduled, tab_StaticOpts, tab_DynamicOpts });
-            tab_ServerConfig.Controls.Add(serverConfigTabs);
-
-            Main_Tabs.TabPages.Add(tab_ServerConfig);
-
-            var _ = tab_ServerConfig.Handle;
-        }
-
         // ── Toolbar Buttons ───────────────────────────────────────────────
         private void startServerButton_Click(object sender, EventArgs e)
         {
-            if (_backupHoldsServer) return;
+            if (ServerHeld) return;
 
             if (string.IsNullOrWhiteSpace(_config.Server.AceExePath) ||
                 !File.Exists(_config.Server.AceExePath))
@@ -692,6 +679,7 @@ namespace ACEhole
             _suppressedCount    = 0;
             _pendingNotice      = false;
             ReloadMods();
+            ShowServerConfig();
         }
 
         // ── Log Viewer ────────────────────────────────────────────────────
@@ -724,7 +712,7 @@ namespace ACEhole
                 return;
             }
 
-            if (e.CloseReason != CloseReason.WindowsShutDown && !ConfirmBackupExit())
+            if (e.CloseReason != CloseReason.WindowsShutDown && !ConfirmExit())
             {
                 e.Cancel = true;
                 return;
@@ -770,9 +758,9 @@ namespace ACEhole
 
             if (r == DialogResult.Yes)
             {
-                if (!ConfirmBackupExit()) return;
+                if (!ConfirmConfigExit() || !ConfirmBackupCancel()) return;
                 await _processManager.StopServerAsync();
-                ExitApplication();
+                if (!_isExiting) ExitApplication();
             }
             else if (r == DialogResult.No)
             {
@@ -790,7 +778,7 @@ namespace ACEhole
                 return;
             }
 
-            if (!ConfirmBackupExit()) return;
+            if (!ConfirmExit()) return;
             ExitApplication();
         }
 
@@ -810,11 +798,14 @@ namespace ACEhole
             _config.Ui.LastActiveTab = Main_Tabs.SelectedTab?.Name ?? "";
             _config.Ui.CommandHistory = new List<string>(_commandHistory);
             _config.Ui.ChatHistory    = new List<string>(_chatHistory);
+            _manualRestartPanel?.Remember();
             ConfigManager.SaveConfig(_config);
 
             _statusUpdateTimer?.Stop();
             _procMonitorTimer?.Stop();
             _backupTimer?.Stop();
+            _restartTimer?.Stop();
+            _processManager?.PrepareToClose();
             _backups?.Shutdown();
             _modClient.Dispose();
             _processManager?.Dispose();
