@@ -46,6 +46,9 @@ namespace ACEhole
         public bool StopServer  { get; set; } = false;
         public int  WarnMinutes { get; set; } = 5;
 
+        public bool RunBeforeStart   { get; set; } = false;
+        public bool RunAfterShutdown { get; set; } = false;
+
         public bool AlertOnSuccess { get; set; } = false;
         public bool AlertOnFailure { get; set; } = true;
 
