@@ -140,6 +140,7 @@ namespace ACEhole
             else if (!job.Enabled) next = "Disabled";
             else if (_store.Settings.SchedulerPaused) next = "Paused";
             else if (retry != null) next = $"Retry {Time(retry)}";
+            else if (job.Schedule == BackupScheduleType.Manual && (job.RunBeforeStart || job.RunAfterShutdown)) next = "With the server";
             else next = Time(BackupSchedule.NextRun(job));
 
             var outcome = job.LastResult;
@@ -150,7 +151,7 @@ namespace ACEhole
             {
                 job.Name,
                 BackupSchedule.Contents(job) + (job.StopServer ? " (stops server)" : ""),
-                BackupSchedule.Describe(job),
+                BackupSchedule.When(job),
                 next,
                 Time(job.LastRun),
                 outcome
