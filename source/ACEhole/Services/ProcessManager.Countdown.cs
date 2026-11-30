@@ -124,13 +124,16 @@ namespace ACEhole
             var run = _cts;
 
             SetState(ServerState.Stopped);
+            var ran = await BackUpAfterShutdownAsync();
+            if (_closing || _cts != run) return;
+
             SetState(ServerState.Restarting);
             await Task.Delay(_config.Server.RestartDelaySecs * 1000);
 
-            if (_disposed || _cts != run || State != ServerState.Restarting) return;
+            if (_closing || _cts != run || State != ServerState.Restarting) return;
 
             run?.Cancel();
-            await StartServerAsync();
+            await StartAsync(true, ran);
         }
 
         private void ResetCountdown()
