@@ -335,7 +335,8 @@ namespace ACEhole
             bool canStop    = state == ServerState.Running  || state == ServerState.Starting;
             bool canRestart = state == ServerState.Running;
             startServerButton.Enabled   = canStart;
-            stopServerButton.Enabled    = canStop;
+            stopServerButton.Enabled    = canStop || state == ServerState.Stopping;
+            stopServerButton.Text       = state == ServerState.Stopping ? "■  Force Stop" : "■  Stop Server";
             restartServerButton.Enabled = canRestart;
         }
 
@@ -600,6 +601,15 @@ namespace ACEhole
 
         private void stopServerButton_Click(object sender, EventArgs e)
         {
+            if (_processManager.State == ServerState.Stopping)
+            {
+                var force = MessageBox.Show(
+                    "The server has not finished shutting down.\r\n\r\nEnd it now? Anything it has not saved will be lost.",
+                    "Force Stop", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
+                if (force == DialogResult.Yes) _processManager.ForceStop();
+                return;
+            }
+
             if (_processManager.IsRunning)
             {
                 var r = MessageBox.Show("Stop the ACE server?", "Stop Server",
@@ -723,7 +733,7 @@ namespace ACEhole
 
             if (_processManager.State == ServerState.Stopping)
             {
-                AppendConsole("[ACEhole] The server is still shutting down. Please wait.", Color.FromArgb(255, 193, 7));
+                AppendConsole("[ACEhole] The server is still shutting down. Please wait, or use Force Stop if it does not finish.", Color.FromArgb(255, 193, 7));
                 return;
             }
 

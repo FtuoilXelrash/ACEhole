@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Security.Cryptography;
@@ -32,6 +33,7 @@ namespace ACEhole
         private const string StopCommand            = "stop-now";
         private const int    StopNoticeSecs         = 10;
         private const int    MinimumStopTimeoutSecs = 30;
+        private const int    LogNoticeSecs          = 120;
 
         public ServerState State     { get; private set; } = ServerState.Stopped;
         public bool IsRunning        => _process != null && !_process.HasExited;
@@ -127,6 +129,16 @@ namespace ACEhole
             _cts?.Cancel();
             Logger.Info("Server stopped.");
             SetState(ServerState.Stopped);
+        }
+
+        public void ForceStop()
+        {
+            if (!IsRunning) return;
+
+            _intentionalStop = true;
+            OnOutput("[ACEhole] Force stop: ending the server process. Anything not saved is lost.");
+            Logger.Warning("Force stop requested.");
+            try { _process.Kill(); } catch (Exception ex) { Logger.Warning($"Kill failed: {ex.Message}"); }
         }
 
         public async Task RestartServerAsync()
@@ -225,6 +237,8 @@ namespace ACEhole
             _process.ErrorDataReceived += Process_Error;
             _process.Exited            += Process_Exited;
 
+            var tail = new LogTail(_config.Server.LogFilePath);
+
             _process.Start();
             _process.BeginErrorReadLine();
 
@@ -235,67 +249,70 @@ namespace ACEhole
             ServerStarted?.Invoke(this, EventArgs.Empty);
 
             // Tail the ACE log file for all console output
-            _ = TailLogFileAsync(_config.Server.LogFilePath, _cts.Token);
+            _ = TailLogFileAsync(tail, _config.Server.LogFilePath, _cts.Token);
         }
 
         // ── Log file tailer ────────────────────────────────────────────
         // Primary console source — immune to CLS/stdout-stall issues.
 
-        private async Task TailLogFileAsync(string logPath, CancellationToken ct)
+        private async Task TailLogFileAsync(LogTail tail, string logPath, CancellationToken ct)
         {
             OnOutput($"[ACEhole] Waiting for log file: {logPath}");
             Logger.Debug($"Log tailer waiting for: {logPath}");
 
-            int waited = 0;
-            while (!File.Exists(logPath) && waited < 120_000 && !ct.IsCancellationRequested)
+            void Show(string raw)
             {
-                await Task.Delay(500, CancellationToken.None);
-                waited += 500;
+                var line = _ansiRegex.Replace(raw, "");
+                if (string.IsNullOrEmpty(line)) return;
+
+                OnOutput(line);
+                Logger.LogConsole(line);
             }
 
-            if (!File.Exists(logPath))
-            {
-                OnOutput("[ACEhole] Log file did not appear within 2 minutes — check log file path in Settings.");
-                Logger.Warning($"Log file never appeared: {logPath}");
-                return;
-            }
+            string reading = null;
+            bool noticed = false;
+            var waiting = Stopwatch.StartNew();
 
-            OnOutput("[ACEhole] Log file active.");
-            Logger.Info($"Log tailer started: {logPath}");
+            void ShowAll(List<string> lines)
+            {
+                if (lines.Count > 0 && tail.CurrentFile != reading)
+                {
+                    OnOutput(reading == null ? "[ACEhole] Log file active." : $"[ACEhole] The server moved to a new log file: {tail.CurrentFile}");
+                    Logger.Info($"Log tailer reading: {tail.CurrentFile}");
+                    reading = tail.CurrentFile;
+                }
+
+                foreach (var line in lines)
+                    Show(line);
+            }
 
             try
             {
-                using var stream = new FileStream(logPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-                using var reader = new System.IO.StreamReader(stream);
-
-                // Seek to end so we only show new output, not existing log history
-                stream.Seek(0, SeekOrigin.End);
-
-                void Show(string raw)
-                {
-                    var line = _ansiRegex.Replace(raw, "");
-                    if (string.IsNullOrEmpty(line)) return;
-
-                    OnOutput(line);
-                    Logger.LogConsole(line);
-                }
-
                 while (IsRunning && !ct.IsCancellationRequested)
                 {
-                    string line = reader.ReadLine();
-                    if (line != null)
-                        Show(line);
-                    else
-                        await Task.Delay(80, CancellationToken.None);
+                    var lines = tail.Read();
+                    ShowAll(lines);
+                    if (lines.Count > 0) continue;
+
+                    if (reading == null && !noticed && waiting.Elapsed.TotalSeconds >= LogNoticeSecs)
+                    {
+                        noticed = true;
+                        OnOutput("[ACEhole] The server has written nothing to its log after 2 minutes. It may be stalled, or the log file path in Settings may be wrong.");
+                        Logger.Warning($"Nothing written to the log: {logPath}");
+                    }
+
+                    await Task.Delay(80, CancellationToken.None);
                 }
 
-                string remaining;
-                while ((remaining = reader.ReadLine()) != null)
-                    Show(remaining);
+                ShowAll(tail.Finish());
             }
             catch (Exception ex) when (!ct.IsCancellationRequested)
             {
                 Logger.Warning($"Log tailer error: {ex.Message}");
+            }
+            finally
+            {
+                tail.Dispose();
             }
 
             Logger.Debug("Log tailer stopped.");

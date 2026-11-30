@@ -1,4 +1,4 @@
-ACEhole 0.0.27
+ACEhole 0.0.28
 ==============
 
 A Windows Forms application for managing and supervising a locally-hosted ACE (Asheron's Call
@@ -11,6 +11,7 @@ FEATURES
 - Server Console — Live output from ACE.Server.exe read directly from the ACE log file,
   color-coded by message type (joins, leaves, chat, errors, warnings, saves, mods). Reads both
   ACE log formats: Serilog, and log4net from older servers.
+  - Follows the numbered file ACE starts when a log is full, such as ACE_Log_001.txt.
   - Console Commands bar — Send any server console command via stdin.
     Responses appear in the console. In-memory history (last 50) in the dropdown.
   - Global Chat bar — Send a global broadcast message to all in-game players, through
@@ -20,6 +21,8 @@ FEATURES
   - Console trim prevents memory growth over days of uptime (circular buffer, 5 000-line cap).
 
 - Process Supervision — Launch, stop, and restart ACE.Server.exe from the toolbar.
+  - While the server is stopping, the Stop button becomes Force Stop, which ends a server that does
+    not finish. Anything it has not saved is lost.
   - Crash detection via Process.Exited; configurable auto-restart delay (replaces the batch
     goto :start loop entirely).
   - Close prompt when the server is running: Hide to Tray · Stop Server and Exit · Cancel

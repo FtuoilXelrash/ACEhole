@@ -31,7 +31,7 @@
 
 <div class="header">
   <h1>ACEhole</h1>
-  <div class="sub">ACE Asheron's Call Server Manager &mdash; User Guide &mdash; Version 0.0.27</div>
+  <div class="sub">ACE Asheron's Call Server Manager &mdash; User Guide &mdash; Version 0.0.28</div>
 </div>
 
 <div class="content">
@@ -75,6 +75,15 @@ Update this in Settings if your log file is in a different location.</div>
   <li><strong>Saves</strong> — server save operations (teal)</li>
   <li><strong>Default</strong> — all other output (gray)</li>
 </ul>
+
+<p>When a log file is full, ACE continues in a numbered file such as <code>ACE_Log_001.txt</code>.
+The console and the MODs Log tab follow the newest one. If the server writes nothing for two minutes,
+the console says so.</p>
+
+<h3>Stopping the Server</h3>
+<p><strong>Stop Server</strong> asks the server to save and exit, and waits. While it is stopping, the
+button becomes <strong>Force Stop</strong>, which ends the process at once. Use it for a server that
+does not finish. Anything it has not saved is lost.</p>
 
 <h3>Console Commands</h3>
 <p>The <strong>Console Commands</strong> bar sends commands to the server via stdin. Type a
@@ -287,7 +296,7 @@ there is no <code>data</code> folder yet and an earlier version left one in
 </div>
 
 <div class="footer">
-  ACEhole v0.0.27 &mdash; Author: Ftuoil Xelrash &mdash; License: GPLv3
+  ACEhole v0.0.28 &mdash; Author: Ftuoil Xelrash &mdash; License: GPLv3
 </div>
 
 </body>

@@ -1,6 +1,6 @@
 # ACEhole
 
-![Version](https://img.shields.io/badge/version-0.0.27-blue.svg)
+![Version](https://img.shields.io/badge/version-0.0.28-blue.svg)
 [![.NET](https://img.shields.io/badge/.NET-10.0-blue.svg)](https://dotnet.microsoft.com/download/dotnet/10.0)
 [![License](https://img.shields.io/badge/license-GPLv3-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows-lightgrey.svg)](https://www.microsoft.com/windows)
@@ -9,13 +9,14 @@ A Windows Forms application for managing and supervising a locally-hosted ACE (A
 Emulator) Dedicated Server. Replaces the batch-file restart loop with a protected GUI that launches,
 monitors, and auto-restarts the server — with live console output and process supervision.
 
-**Current Version:** 0.0.27
+**Current Version:** 0.0.28
 
 ## Features
 
 - **Server Console** — Live output from `ACE.Server.exe` read directly from the ACE log file,
   color-coded by message type (joins, leaves, chat, errors, warnings, saves, mods). Reads both
   ACE log formats: Serilog, and log4net from older servers.
+  - Follows the numbered file ACE starts when a log is full, such as `ACE_Log_001.txt`.
   - **Console Commands** bar — Send any server console command via stdin.
     Responses appear in the console. In-memory history (last 50) in the dropdown.
   - **Global Chat** bar — Send a global broadcast message to all in-game players, through
@@ -25,6 +26,8 @@ monitors, and auto-restarts the server — with live console output and process 
   - Console trim prevents memory growth over days of uptime (circular buffer, 5 000-line cap).
 
 - **Process Supervision** — Launch, stop, and restart `ACE.Server.exe` from the toolbar.
+  - While the server is stopping, the Stop button becomes **Force Stop**, which ends a server that does
+    not finish. Anything it has not saved is lost.
   - Crash detection via `Process.Exited`; configurable auto-restart delay (replaces the batch
     `goto :start` loop entirely).
   - Close prompt when the server is running: **Hide to Tray · Stop Server and Exit · Cancel**

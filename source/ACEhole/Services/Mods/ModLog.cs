@@ -24,6 +24,8 @@ namespace ACEhole
 
         public static List<ModLogEntry> Read(string logPath, string mod, bool problemsOnly)
         {
+            logPath = LogFiles.Current(logPath);
+
             if (string.IsNullOrWhiteSpace(logPath) || !File.Exists(logPath))
                 throw new FileNotFoundException("The server log file was not found. Check Log File Path in Settings.");
 
