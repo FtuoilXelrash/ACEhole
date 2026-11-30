@@ -31,7 +31,7 @@
 
 <div class="header">
   <h1>ACEhole</h1>
-  <div class="sub">ACE Asheron's Call Server Manager &mdash; User Guide &mdash; Version 0.0.21</div>
+  <div class="sub">ACE Asheron's Call Server Manager &mdash; User Guide &mdash; Version 0.0.23</div>
 </div>
 
 <div class="content">
@@ -160,7 +160,7 @@ console shows <em>Mod connected</em>, and the <strong>Server Status</strong> tab
   <tr><td>Settings</td><td>Edit <code>Settings.json</code> in a form or as text, with Save, Save and Apply and Undo Last Save</td><td>Only Save and Apply</td></tr>
   <tr><td>Log</td><td>Server log entries that name the mod, problems in red</td><td>No</td></tr>
   <tr><td>Patches</td><td>The server functions the selected mod changes</td><td>Yes</td></tr>
-  <tr><td>Conflict Radar</td><td>Functions changed by more than one mod. <em>Check</em> marks those a mod can skip or rewrite</td><td>Yes</td></tr>
+  <tr><td>Conflict Radar</td><td>Functions changed by more than one mod. <em>Check</em> marks those a mod can skip or rewrite; <em>Mark Reviewed</em> clears ones you have looked at</td><td>Yes</td></tr>
   <tr><td>Commands</td><td>The mod's commands. Double-click puts one in the console box</td><td>Yes</td></tr>
   <tr><td>Install Zip</td><td>Installs or updates a mod, keeping its settings and on or off choice</td><td>No</td></tr>
   <tr><td>Roll Back</td><td>Returns a mod to a version saved before an install or roll back</td><td>No</td></tr>
@@ -176,6 +176,8 @@ console shows <em>Mod connected</em>, and the <strong>Server Status</strong> tab
   <li>Saving settings from the form removes comments in the file. The text view keeps them.</li>
   <li>ACEholeMod cannot be turned off or restarted from ACEhole.</li>
   <li>Conflict Radar shows shared functions. Sharing is not proof of a conflict.</li>
+  <li>A reviewed function returns to <em>Check</em> if a patch on it is added, removed, renamed or changes type.
+    A code change inside an existing patch is not detected.</li>
   <li>Build or staging scripts that replace <code>Meta.json</code> also reset the on or off choice.</li>
 </ul>
 <p>The <strong>Mod Notifications</strong> sub-tab lists mod messages from the server and actions taken here.</p>
@@ -265,6 +267,7 @@ A floating window that shows Application and Console logs:</p>
   <tr><td><code>%LocalAppData%\ACEhole\data\config.json</code></td><td>Application settings</td></tr>
   <tr><td><code>%LocalAppData%\ACEhole\data\modbackups\</code></td><td>Saved mod versions and settings files</td></tr>
   <tr><td><code>%LocalAppData%\ACEhole\data\modprofiles.json</code></td><td>Mod profiles</td></tr>
+  <tr><td><code>%LocalAppData%\ACEhole\data\modreviews.json</code></td><td>Reviewed Conflict Radar functions</td></tr>
   <tr><td><code>%LocalAppData%\ACEhole\logs\App\</code></td><td>Application log files</td></tr>
   <tr><td><code>%LocalAppData%\ACEhole\logs\Console\</code></td><td>Server console session logs</td></tr>
 </table>
@@ -279,7 +282,7 @@ A floating window that shows Application and Console logs:</p>
 </div>
 
 <div class="footer">
-  ACEhole v0.0.21 &mdash; Author: Ftuoil Xelrash &mdash; License: GPLv3
+  ACEhole v0.0.23 &mdash; Author: Ftuoil Xelrash &mdash; License: GPLv3
 </div>
 
 </body>
