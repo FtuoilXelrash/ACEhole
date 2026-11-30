@@ -31,7 +31,7 @@
 
 <div class="header">
   <h1>ACEhole</h1>
-  <div class="sub">ACE Asheron's Call Server Manager &mdash; User Guide &mdash; Version 0.0.28</div>
+  <div class="sub">ACE Asheron's Call Server Manager &mdash; User Guide &mdash; Version 0.0.30</div>
 </div>
 
 <div class="content">
@@ -191,6 +191,64 @@ console shows <em>Mod connected</em>, and the <strong>Server Status</strong> tab
 </ul>
 <p>The <strong>Mod Notifications</strong> sub-tab lists mod messages from the server and actions taken here.</p>
 
+<h2>Backups Tab</h2>
+<p>Each backup job makes one zip of the things you tick, runs by hand or on a schedule, and keeps as many
+old backups as you ask for.</p>
+
+<table>
+  <tr><th>A job can include</th><th>What is saved</th></tr>
+  <tr><td>Databases you choose</td><td>One SQL file each, using a login from <code>Config.js</code></td></tr>
+  <tr><td>Server folder</td><td>The ACE server folder, including <code>Config.js</code>, without the mods folder and DAT files</td></tr>
+  <tr><td>Mods folder</td><td>The folder ACE loads mods from</td></tr>
+  <tr><td>DAT files</td><td>The <code>.dat</code> files in the folder <code>Config.js</code> names</td></tr>
+  <tr><td>Extra folders</td><td>Any other folders you list</td></tr>
+</table>
+
+<h3>First Use</h3>
+<ol>
+  <li>Choose <strong>Add Job</strong>, name it, pick a backup folder and tick what to include.</li>
+  <li>For databases, open <strong>Backup Settings</strong> and choose <code>mysqldump.exe</code> or
+    <code>mariadb-dump.exe</code>, which comes with your database server. <strong>Find</strong> looks where
+    the database service is installed.</li>
+  <li>In the job, <strong>Choose</strong> the databases. A new job starts with the three <code>Config.js</code> names.</li>
+  <li>Select the job and choose <strong>Run Now</strong> to check it.</li>
+</ol>
+<p>The database list shows every database the <code>Config.js</code> logins can see, including custom ones, and
+marks those <code>Config.js</code> uses. The database server's own <code>information_schema</code>,
+<code>mysql</code>, <code>performance_schema</code> and <code>sys</code> are not listed. Reading the list needs
+<code>mysql.exe</code> or <code>mariadb.exe</code> beside the dump tool.</p>
+
+<h3>Job Options</h3>
+<ul>
+  <li><strong>Schedule</strong> — only when you choose, every few minutes, hourly, daily or weekly on chosen days.
+    A run missed while ACEhole was closed can be made up at the next start.</li>
+  <li><strong>Leave out</strong> — names or patterns to skip, such as <code>Logs</code> or <code>*.bak</code>.</li>
+  <li><strong>Retention</strong> — keep a number of days, a number of backups, or both. Both start at 0, which
+    keeps every backup. Old backups are removed only after a new one succeeds.</li>
+  <li><strong>Stop the server</strong> — warns players, stops the server, backs up and starts it again. A server
+    that was already stopped stays stopped.</li>
+  <li><strong>Alerts</strong> — tray messages on failure or success.</li>
+</ul>
+
+<h3>Things to Know</h3>
+<ul>
+  <li>Scheduled backups run only while ACEhole is open. There is no background service.</li>
+  <li>ACEhole and the database server must be on the same machine as ACE, with <code>Config.js</code> in the
+    server folder.</li>
+  <li>A backup made while the server runs holds what ACE has saved to the database so far.</li>
+  <li>A database created later is not added to a job until you choose it.</li>
+  <li>A database that needs a login <code>Config.js</code> does not hold cannot be listed or backed up.</li>
+  <li>A failed database dump fails the whole backup. Files that are locked are skipped and listed in the job log.</li>
+  <li>The Start button is unavailable while a job has the server stopped.</li>
+  <li>A job that stops the server works only on a server ACEhole started, or on a stopped one.</li>
+  <li>Failed scheduled backups are retried. Set this in <strong>Backup Settings</strong>.</li>
+  <li>Backups are not encrypted. They can hold passwords and player data, so keep the backup folder private.</li>
+  <li>ACEhole does not restore backups.</li>
+</ul>
+<p>For a job called <code>Nightly</code>, the backup folder holds <code>Nightly.log</code>, with one line for each
+run, and the zips in <code>Nightly\</code>. Each zip has the folders <code>databases</code>, <code>server</code>,
+<code>mods</code>, <code>dat</code> and <code>folders</code>, as ticked.</p>
+
 <h2>Server Configuration Tab</h2>
 <p>Placeholder for future ACE server configuration editing. Will include tabs for
 scheduled operations, static options, and dynamic server settings via console commands.</p>
@@ -271,7 +329,7 @@ A floating window that shows Application and Console logs:</p>
 </ul>
 
 <h2>File Locations</h2>
-<p>ACEhole is portable. It keeps its settings, logs and mod backups in its own folder, beside
+<p>ACEhole is portable. It keeps its settings, backup jobs, logs and mod backups in its own folder, beside
 <code>ACEhole.exe</code>, so the whole folder can be moved or copied. The folder must be one you can
 write to, so not under <code>Program Files</code>. Deleting the folder deletes the settings too. If
 there is no <code>data</code> folder yet and an earlier version left one in
@@ -279,11 +337,13 @@ there is no <code>data</code> folder yet and an earlier version left one in
 <table>
   <tr><th>Path</th><th>Contents</th></tr>
   <tr><td><code>data\config.json</code></td><td>Application settings</td></tr>
+  <tr><td><code>data\backups.json</code></td><td>Backup jobs and backup settings</td></tr>
   <tr><td><code>data\modbackups\</code></td><td>Saved mod versions and settings files</td></tr>
   <tr><td><code>data\modprofiles.json</code></td><td>Mod profiles</td></tr>
   <tr><td><code>data\modreviews.json</code></td><td>Reviewed Conflict Radar functions</td></tr>
   <tr><td><code>logs\App\</code></td><td>Application log files</td></tr>
   <tr><td><code>logs\Console\</code></td><td>Server console session logs</td></tr>
+  <tr><td><code>logs\Backups\</code></td><td>Backup activity log</td></tr>
 </table>
 
 <h2>Requirements</h2>
@@ -296,7 +356,7 @@ there is no <code>data</code> folder yet and an earlier version left one in
 </div>
 
 <div class="footer">
-  ACEhole v0.0.28 &mdash; Author: Ftuoil Xelrash &mdash; License: GPLv3
+  ACEhole v0.0.30 &mdash; Author: Ftuoil Xelrash &mdash; License: GPLv3
 </div>
 
 </body>

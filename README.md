@@ -1,6 +1,6 @@
 # ACEhole
 
-![Version](https://img.shields.io/badge/version-0.0.28-blue.svg)
+![Version](https://img.shields.io/badge/version-0.0.30-blue.svg)
 [![.NET](https://img.shields.io/badge/.NET-10.0-blue.svg)](https://dotnet.microsoft.com/download/dotnet/10.0)
 [![License](https://img.shields.io/badge/license-GPLv3-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows-lightgrey.svg)](https://www.microsoft.com/windows)
@@ -9,7 +9,7 @@ A Windows Forms application for managing and supervising a locally-hosted ACE (A
 Emulator) Dedicated Server. Replaces the batch-file restart loop with a protected GUI that launches,
 monitors, and auto-restarts the server — with live console output and process supervision.
 
-**Current Version:** 0.0.28
+**Current Version:** 0.0.30
 
 ## Features
 
@@ -44,6 +44,9 @@ monitors, and auto-restarts the server — with live console output and process 
 
 - **MODs Tab** — Manage the server's mods. See [MODs Tab](#mods-tab).
 
+- **Backups Tab** — Back up databases and server files, by hand or on a schedule. See
+  [Backups Tab](#backups-tab).
+
 - **Always-visible Status Bar** — 2-row panel at the bottom of every tab:
   - Row 1: `Players Online`
   - Row 2: `State · Uptime · Memory` — version right-aligned
@@ -61,7 +64,7 @@ monitors, and auto-restarts the server — with live console output and process 
 - **Dark Mode Support** — Light / Dark / System theme (follows Windows setting). Configure in
   View → Settings → General.
 
-- **Portable** — Settings, logs and mod backups stay in ACEhole's own folder, beside `ACEhole.exe`. Keep
+- **Portable** — Settings, backup jobs, logs and mod backups stay in ACEhole's own folder, beside `ACEhole.exe`. Keep
   it in a folder you can write to, not `Program Files`. Settings left in `%LocalAppData%\ACEhole` by an
   earlier version are copied across at the first start if there is no `data` folder yet.
 
@@ -113,6 +116,65 @@ Things to know:
   A code change inside an existing patch is not detected.
 - Build or staging scripts that replace `Meta.json` also reset the on or off choice.
 - Mod backups, profiles and reviewed functions are kept in ACEhole's `data` folder.
+
+## Backups Tab
+
+Each backup job makes one zip of the things you tick, runs by hand or on a schedule, and keeps as many
+old backups as you ask for.
+
+| A job can include | What is saved |
+|---|---|
+| Databases you choose | One SQL file each, using a login from `Config.js` |
+| Server folder | The ACE server folder, including `Config.js`, without the mods folder and DAT files |
+| Mods folder | The folder ACE loads mods from |
+| DAT files | The `.dat` files in the folder `Config.js` names |
+| Extra folders | Any other folders you list |
+
+First use:
+
+1. Choose **Add Job**, name it, pick a backup folder and tick what to include.
+2. For databases, open **Backup Settings** and choose `mysqldump.exe` or `mariadb-dump.exe`, which
+   comes with your database server. **Find** looks where the database service is installed.
+3. In the job, **Choose** the databases. A new job starts with the three `Config.js` names.
+4. Select the job and choose **Run Now** to check it.
+
+The database list shows every database the `Config.js` logins can see, including custom ones, and marks
+those `Config.js` uses. The database server's own `information_schema`, `mysql`, `performance_schema`
+and `sys` are not listed. Reading the list needs `mysql.exe` or `mariadb.exe` beside the dump tool.
+
+Options for each job:
+
+- **Schedule** — only when you choose, every few minutes, hourly, daily or weekly on chosen days. A run
+  missed while ACEhole was closed can be made up at the next start.
+- **Leave out** — names or patterns to skip, such as `Logs` or `*.bak`.
+- **Retention** — keep a number of days, a number of backups, or both. Both start at 0, which keeps
+  every backup. Old backups are removed only after a new one succeeds.
+- **Stop the server** — warns players, stops the server, backs up and starts it again. A server that was
+  already stopped stays stopped.
+- **Alerts** — tray messages on failure or success.
+
+Things to know:
+
+- Scheduled backups run only while ACEhole is open. There is no background service.
+- ACEhole and the database server must be on the same machine as ACE, with `Config.js` in the server
+  folder.
+- A backup made while the server runs holds what ACE has saved to the database so far.
+- A database created later is not added to a job until you choose it.
+- A database that needs a login `Config.js` does not hold cannot be listed or backed up.
+- A failed database dump fails the whole backup. Files that are locked are skipped and listed in the
+  job log.
+- The Start button is unavailable while a job has the server stopped.
+- A job that stops the server works only on a server ACEhole started, or on a stopped one.
+- Failed scheduled backups are retried. Set this in **Backup Settings**.
+- Backups are not encrypted. They can hold passwords and player data, so keep the backup folder private.
+- ACEhole does not restore backups.
+
+Files in the backup folder, for a job called `Nightly`:
+
+```
+Nightly.log                              one line for each run
+Nightly\Nightly_MM-dd-yyyy_HH-mm-ss.zip  databases\, server\, mods\, dat\ and folders\
+```
 
 ## ACEholeMod (optional)
 
@@ -214,12 +276,15 @@ the mod reports an error, and ACEhole still builds.
 ```
 ACEhole/
 ├── data/                           # Settings, mod backups, profiles and reviews
-│   └── config.json                 # Application configuration
+│   ├── config.json                 # Application configuration
+│   └── backups.json                # Backup jobs and backup settings
 ├── logs/
 │   ├── App/                        # Global app log (always active)
 │   │   └── AppLog_YYYY-MM-DD.log
-│   └── Console/                    # Per-session server console log
-│       └── ConsoleLog_YYYY-MM-DD.log
+│   ├── Console/                    # Per-session server console log
+│   │   └── ConsoleLog_YYYY-MM-DD.log
+│   └── Backups/
+│       └── Backups.log             # Backup activity
 ├── sounds/                         # Sound notification files
 │   ├── server_start.wav
 │   └── server_stop.wav
