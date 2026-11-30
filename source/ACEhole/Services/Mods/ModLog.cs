@@ -20,7 +20,7 @@ namespace ACEhole
         private const int MaxLines   = 60;
 
         private static readonly Regex Start   = new Regex(@"^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}", RegexOptions.Compiled);
-        private static readonly Regex Problem = new Regex(@"^\S+ \S+ \[[^\]]*\] (WARN|ERROR|FATAL)\b", RegexOptions.Compiled);
+        private static readonly Regex Problem = new Regex(@"^\S+ \S+ \[[^\]]*\] (WARN|WRN|ERROR|ERR|FATAL|FTL)\b", RegexOptions.Compiled);
 
         public static List<ModLogEntry> Read(string logPath, string mod, bool problemsOnly)
         {

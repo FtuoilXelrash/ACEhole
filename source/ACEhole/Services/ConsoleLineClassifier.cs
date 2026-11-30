@@ -26,6 +26,9 @@ namespace ACEhole
         private static readonly Regex _log4netPrefix =
             new Regex(@"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2},\d+ \[\d+\] \w+\s+[\w\.]+ - ", RegexOptions.Compiled);
 
+        private static readonly Regex _problemLevel =
+            new Regex(@"^(?:\(\d{2}:\d{2}:\d{2}\) \| )?\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2},\d+ (?:\[[^\]]*\] )?(?<level>ERR|FTL|WRN)\b", RegexOptions.Compiled);
+
         /// <summary>
         /// Strips timestamp/thread prefixes from a console line and returns the bare message.
         /// Used as the deduplication key in the throttler.
@@ -45,6 +48,7 @@ namespace ACEhole
             if (string.IsNullOrEmpty(line)) return ConsoleLineType.Default;
 
             string msg = ExtractMessagePattern(line) ?? line;
+            string level = _problemLevel.Match(line).Groups["level"].Value;
 
             // Network errors — check first to prevent misclassification as Error
             if (msg.Contains("SocketException") || msg.Contains("NetworkStream") ||
@@ -65,13 +69,15 @@ namespace ACEhole
                 return ConsoleLineType.Chat;
 
             // Errors and exceptions
-            if (msg.Contains("ERROR") || msg.Contains("Error") ||
+            if (level == "ERR" || level == "FTL" ||
+                msg.Contains("ERROR") || msg.Contains("Error") ||
                 msg.Contains("Exception") || msg.Contains("NullReference") ||
                 msg.Contains("FATAL") || msg.Contains("Fatal"))
                 return ConsoleLineType.Error;
 
             // Warnings
-            if (msg.Contains("WARNING") || msg.Contains("Warning") ||
+            if (level == "WRN" ||
+                msg.Contains("WARNING") || msg.Contains("Warning") ||
                 msg.Contains("WARN") || msg.Contains("Warn"))
                 return ConsoleLineType.Warning;
 

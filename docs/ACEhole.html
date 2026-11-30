@@ -31,7 +31,7 @@
 
 <div class="header">
   <h1>ACEhole</h1>
-  <div class="sub">ACE Asheron's Call Server Manager &mdash; User Guide &mdash; Version 0.0.25</div>
+  <div class="sub">ACE Asheron's Call Server Manager &mdash; User Guide &mdash; Version 0.0.27</div>
 </div>
 
 <div class="content">
@@ -60,8 +60,8 @@ a protected host process and displaying its output in a readable, color-coded co
 </ol>
 
 <div class="note">ACEhole tails the ACE log file for console output rather than redirecting
-stdout. The log file location is set in ACE's <code>log4net.config</code> file in the server
-directory. The default path configured in ACEhole is <code>C:\ACE\Logs\FULL\ACE_Log.txt</code>.
+stdout. The log file location is set in ACE's <code>serilog.json</code> file in the server
+directory (<code>log4net.config</code> on older ACE builds). Both log formats are read. The default path configured in ACEhole is <code>C:\ACE\Logs\FULL\ACE_Log.txt</code>.
 Update this in Settings if your log file is in a different location.</div>
 
 <h2>Server Console Tab</h2>
@@ -261,15 +261,20 @@ A floating window that shows Application and Console logs:</p>
   <li>Right-click for context menu: Open / Exit</li>
 </ul>
 
-<h2>File Locations (Release)</h2>
+<h2>File Locations</h2>
+<p>ACEhole is portable. It keeps its settings, logs and mod backups in its own folder, beside
+<code>ACEhole.exe</code>, so the whole folder can be moved or copied. The folder must be one you can
+write to, so not under <code>Program Files</code>. Deleting the folder deletes the settings too. If
+there is no <code>data</code> folder yet and an earlier version left one in
+<code>%LocalAppData%\ACEhole</code>, it is copied across at the first start.</p>
 <table>
   <tr><th>Path</th><th>Contents</th></tr>
-  <tr><td><code>%LocalAppData%\ACEhole\data\config.json</code></td><td>Application settings</td></tr>
-  <tr><td><code>%LocalAppData%\ACEhole\data\modbackups\</code></td><td>Saved mod versions and settings files</td></tr>
-  <tr><td><code>%LocalAppData%\ACEhole\data\modprofiles.json</code></td><td>Mod profiles</td></tr>
-  <tr><td><code>%LocalAppData%\ACEhole\data\modreviews.json</code></td><td>Reviewed Conflict Radar functions</td></tr>
-  <tr><td><code>%LocalAppData%\ACEhole\logs\App\</code></td><td>Application log files</td></tr>
-  <tr><td><code>%LocalAppData%\ACEhole\logs\Console\</code></td><td>Server console session logs</td></tr>
+  <tr><td><code>data\config.json</code></td><td>Application settings</td></tr>
+  <tr><td><code>data\modbackups\</code></td><td>Saved mod versions and settings files</td></tr>
+  <tr><td><code>data\modprofiles.json</code></td><td>Mod profiles</td></tr>
+  <tr><td><code>data\modreviews.json</code></td><td>Reviewed Conflict Radar functions</td></tr>
+  <tr><td><code>logs\App\</code></td><td>Application log files</td></tr>
+  <tr><td><code>logs\Console\</code></td><td>Server console session logs</td></tr>
 </table>
 
 <h2>Requirements</h2>
@@ -282,7 +287,7 @@ A floating window that shows Application and Console logs:</p>
 </div>
 
 <div class="footer">
-  ACEhole v0.0.25 &mdash; Author: Ftuoil Xelrash &mdash; License: GPLv3
+  ACEhole v0.0.27 &mdash; Author: Ftuoil Xelrash &mdash; License: GPLv3
 </div>
 
 </body>

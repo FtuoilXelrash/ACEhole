@@ -1,6 +1,6 @@
 # ACEhole
 
-![Version](https://img.shields.io/badge/version-0.0.25-blue.svg)
+![Version](https://img.shields.io/badge/version-0.0.27-blue.svg)
 [![.NET](https://img.shields.io/badge/.NET-10.0-blue.svg)](https://dotnet.microsoft.com/download/dotnet/10.0)
 [![License](https://img.shields.io/badge/license-GPLv3-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows-lightgrey.svg)](https://www.microsoft.com/windows)
@@ -9,12 +9,13 @@ A Windows Forms application for managing and supervising a locally-hosted ACE (A
 Emulator) Dedicated Server. Replaces the batch-file restart loop with a protected GUI that launches,
 monitors, and auto-restarts the server — with live console output and process supervision.
 
-**Current Version:** 0.0.25
+**Current Version:** 0.0.27
 
 ## Features
 
 - **Server Console** — Live output from `ACE.Server.exe` read directly from the ACE log file,
-  color-coded by message type (joins, leaves, chat, errors, warnings, saves, mods).
+  color-coded by message type (joins, leaves, chat, errors, warnings, saves, mods). Reads both
+  ACE log formats: Serilog, and log4net from older servers.
   - **Console Commands** bar — Send any server console command via stdin.
     Responses appear in the console. In-memory history (last 50) in the dropdown.
   - **Global Chat** bar — Send a global broadcast message to all in-game players, through
@@ -56,6 +57,10 @@ monitors, and auto-restarts the server — with live console output and process 
 
 - **Dark Mode Support** — Light / Dark / System theme (follows Windows setting). Configure in
   View → Settings → General.
+
+- **Portable** — Settings, logs and mod backups stay in ACEhole's own folder, beside `ACEhole.exe`. Keep
+  it in a folder you can write to, not `Program Files`. Settings left in `%LocalAppData%\ACEhole` by an
+  earlier version are copied across at the first start if there is no `data` folder yet.
 
 - **JSON Configuration** — All settings in `data/config.json`.
   - Export Config and Import Config for full backup and restore.
@@ -205,7 +210,7 @@ the mod reports an error, and ACEhole still builds.
 
 ```
 ACEhole/
-├── data/                           # Runtime data (release: %LocalAppData%\ACEhole\)
+├── data/                           # Settings, mod backups, profiles and reviews
 │   └── config.json                 # Application configuration
 ├── logs/
 │   ├── App/                        # Global app log (always active)

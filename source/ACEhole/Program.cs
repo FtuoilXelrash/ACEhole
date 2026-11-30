@@ -22,6 +22,7 @@ namespace ACEhole
             Logger.Info($"ACEhole v{ver.Major}.{ver.Minor}.{ver.Build} starting");
             Logger.Info($"OS: {Environment.OSVersion}");
             Logger.Info($"CLR: {Environment.Version}");
+            if (AppPaths.StartupNote != null) Logger.Info(AppPaths.StartupNote);
 
             AppConfig config = ConfigManager.LoadConfig();
             Logger.SetConfig(config);

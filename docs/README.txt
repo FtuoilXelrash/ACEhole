@@ -1,4 +1,4 @@
-ACEhole 0.0.25
+ACEhole 0.0.27
 ==============
 
 A Windows Forms application for managing and supervising a locally-hosted ACE (Asheron's Call
@@ -9,7 +9,8 @@ FEATURES
 ========
 
 - Server Console — Live output from ACE.Server.exe read directly from the ACE log file,
-  color-coded by message type (joins, leaves, chat, errors, warnings, saves, mods).
+  color-coded by message type (joins, leaves, chat, errors, warnings, saves, mods). Reads both
+  ACE log formats: Serilog, and log4net from older servers.
   - Console Commands bar — Send any server console command via stdin.
     Responses appear in the console. In-memory history (last 50) in the dropdown.
   - Global Chat bar — Send a global broadcast message to all in-game players, through
@@ -51,6 +52,10 @@ FEATURES
 
 - Dark Mode Support — Light / Dark / System theme (follows Windows setting). Configure in
   View → Settings → General.
+
+- Portable — Settings, logs and mod backups stay in ACEhole's own folder, beside ACEhole.exe. Keep
+  it in a folder you can write to, not Program Files. Settings left in %LocalAppData%\ACEhole by an
+  earlier version are copied across at the first start if there is no data folder yet.
 
 - JSON Configuration — All settings in data/config.json.
   - Export Config and Import Config for full backup and restore.
@@ -229,7 +234,7 @@ DIRECTORY STRUCTURE
 ===================
 
     ACEhole/
-    ├── data/                           # Runtime data (release: %LocalAppData%\ACEhole\)
+    ├── data/                           # Settings, mod backups, profiles and reviews
     │   └── config.json                 # Application configuration
     ├── logs/
     │   ├── App/                        # Global app log (always active)
