@@ -71,6 +71,20 @@ namespace ACEhole
             }
         }
 
+        public static string When(BackupJob job)
+        {
+            var events = new System.Collections.Generic.List<string>();
+            if (job.RunBeforeStart) events.Add("before start-up");
+            if (job.RunAfterShutdown) events.Add("after shutdown");
+
+            if (events.Count == 0) return Describe(job);
+
+            var text = string.Join(" and ", events);
+            return job.Schedule == BackupScheduleType.Manual
+                ? char.ToUpperInvariant(text[0]) + text.Substring(1)
+                : $"{Describe(job)}, {text}";
+        }
+
         public static string Contents(BackupJob job)
         {
             var databases = job.Databases.Select(d => d.Name).ToList();
@@ -105,6 +119,9 @@ namespace ACEhole
                 return "Enter the time as hours and minutes, such as 04:00 or 16:30.";
 
             if (job.Schedule == BackupScheduleType.Weekly && job.Days.Count == 0) return "Choose at least one day.";
+
+            if (job.StopServer && (job.RunBeforeStart || job.RunAfterShutdown))
+                return "A job that stops the server cannot also run at server start-up or shutdown.";
 
             return null;
         }
