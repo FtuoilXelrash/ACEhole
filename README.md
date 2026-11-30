@@ -1,6 +1,6 @@
 # ACEhole
 
-![Version](https://img.shields.io/badge/version-0.0.15-blue.svg)
+![Version](https://img.shields.io/badge/version-0.0.21-blue.svg)
 [![.NET](https://img.shields.io/badge/.NET-10.0-blue.svg)](https://dotnet.microsoft.com/download/dotnet/10.0)
 [![License](https://img.shields.io/badge/license-GPLv3-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows-lightgrey.svg)](https://www.microsoft.com/windows)
@@ -9,58 +9,7 @@ A Windows Forms application for managing and supervising a locally-hosted ACE (A
 Emulator) Dedicated Server. Replaces the batch-file restart loop with a protected GUI that launches,
 monitors, and auto-restarts the server — with live console output and process supervision.
 
-**Current Version:** 0.0.15
-
-## What's New
-
-### Version 0.0.15
-
-- Maintenance release. No changes to how the application works.
-
-### Version 0.0.14
-
-- Documentation compares ACEhole with and without ACEholeMod and describes the connection security.
-
-### Version 0.0.13
-
-- ACEholeMod 0.1.1: only direct connections from the same machine are accepted; connections through the network are refused.
-- ACEholeMod 0.1.1: an oversized message closes the connection.
-
-### Version 0.0.12
-
-- The Server Status tab shows whether ACEholeMod is connected or not detected.
-
-### Version 0.0.11
-
-- New optional server mod, ACEholeMod 0.1.0: Players Online and Max Players update live.
-- Global chat now works: it is sent through the mod, or with the gamecast command when the mod is not connected.
-
-### Version 0.0.10
-
-- Only one copy of ACEhole can run. Starting it again brings the open window forward.
-
-### Version 0.0.9
-
-- Stop and Restart now send a real shutdown command and wait up to 180 seconds for the server to save and exit before force-killing it.
-- Server output stays visible while the server shuts down.
-- Closing or exiting ACEhole while the server is running now always asks first.
-
-### Version 0.0.8
-
-- Removed the Microsoft Store packaging, certification and version scripts, and the store link in the About window.
-- Added a versioned backup script.
-
-### Version 0.0.7
-
-- Documentation updated with release notes. No changes to how the application works.
-
-### Version 0.0.6
-
-- Upgraded to .NET 10.0 to match the ACE server requirement. Building from source now needs
-  Visual Studio 2026 and the .NET 10.0 SDK.
-- Default paths are now `C:\ACE\ACE.Server.exe` and `C:\ACE\Logs\FULL\ACE_Log.txt`. Saved
-  settings are not changed.
-- The MSIX package version now matches the application version.
+**Current Version:** 0.0.21
 
 ## Features
 
@@ -80,15 +29,16 @@ monitors, and auto-restarts the server — with live console output and process 
   - Close prompt when the server is running: **Hide to Tray · Stop Server and Exit · Cancel**
   - No command-line arguments are passed — ACE reads all configuration from its own config files.
 
-- **Server Status Tab** — Process-level metrics and future console-parsed data:
-  - **Server Status** — server name, log file status, mod status
-  - **Process Monitor** — server state, PID, RAM, CPU
-  - **Population Data** — Players Online, Max Players
-  - **World Data** — In-Game Time (future: from console parsing)
-  - **Server Data** — Memory, Network, Uptime
-  - **Player Database** — Total Players (future)
-  - **MODs** — future: total, loaded, in error
-  - Manual **Refresh Stats** button.
+- **Server Status Tab** — Live figures in six groups:
+  - **Server** — state, world, version, uptime, mod status, log file status
+  - **Server Process** — process ID, CPU, memory in use, private memory, managed heap, threads
+  - **This Computer** — CPU, total and available memory, free space on the server drive, network rates
+  - **Population** — players online, session limit, characters, accounts
+  - **World** — in-game time, loaded landblocks, database queue
+  - **MODs** — installed, running, off, failed to load
+  - World, version, population, managed heap and MOD figures need ACEholeMod.
+
+- **MODs Tab** — Manage the server's mods. See [MODs Tab](#mods-tab).
 
 - **Always-visible Status Bar** — 2-row panel at the bottom of every tab:
   - Row 1: `Players Online`
@@ -122,30 +72,70 @@ monitors, and auto-restarts the server — with live console output and process 
   - Floating Log Viewer window (**Log Files** toolbar button or **View → Log Files**): browse App
     and Console logs by date with **live tail** (real-time updates, color-coded, smart auto-scroll).
 
+## MODs Tab
+
+The mods folder is found from `ModsDirectory` in the server's `Config.js`, or from the running
+server. It works with any ACE mod.
+
+| Feature | What it does | Needs the mod and a running server |
+|---|---|---|
+| Dashboard | Every mod with version, state, author and description; flags folders ACE cannot load | No |
+| Enable and disable | Live on a running server. Otherwise saved in `Meta.json` for the next start | No |
+| Restart and rescan | Restarts one mod, or has ACE rescan the folder | Yes |
+| Settings | Edit `Settings.json` in a form or as text, with **Save**, **Save and Apply** and **Undo Last Save** | Only Save and Apply |
+| Log | Server log entries that name the mod, problems in red | No |
+| Patches | The server functions the selected mod changes | Yes |
+| Conflict Radar | Functions changed by more than one mod. **Check** marks those a mod can skip or rewrite | Yes |
+| Commands | The mod's commands. Double-click puts one in the console box | Yes |
+| Install Zip | Installs or updates a mod, keeping its settings and on or off choice | No |
+| Roll Back | Returns a mod to a version saved before an install or roll back | No |
+| Profiles | Saves which mods are enabled and applies that set again | No |
+
+Things to know:
+
+- A mod runs code inside the server. Install only mods you trust.
+- Rescan restarts every running mod. It is refused while a mod folder has no matching DLL, because
+  that stops ACE from loading any mod.
+- A zip must hold one mod: `Meta.json` and the matching DLL, at the top or in one folder.
+- If a file is in use during an install or roll back, nothing is changed. Stop the server and retry.
+- Saving settings from the form removes comments in the file. The text view keeps them.
+- ACEholeMod cannot be turned off or restarted from ACEhole.
+- Conflict Radar shows shared functions. Sharing is not proof of a conflict.
+- Build or staging scripts that replace `Meta.json` also reset the on or off choice.
+- Mod backups and profiles are kept in ACEhole's `data` folder.
+
 ## ACEholeMod (optional)
 
-A small ACE server mod that gives ACEhole live data from the running server. ACEhole works without
-it. Installation and building: [mod/ACEholeMod](mod/ACEholeMod/README.md).
+A small ACE server mod that connects ACEhole to the running server. ACEhole works without it.
+Installation and building: [mod/ACEholeMod](mod/ACEholeMod/README.md). Update the mod and ACEhole
+together.
 
 | Feature | Without the mod | With the mod |
 |---|---|---|
 | Start, stop, restart and crash restart | Yes | Same |
 | Server console, log files and console commands | Yes | Same |
-| Memory, CPU and uptime | Yes | Same |
-| Players Online and Max Players | Shows `--` | Live, updated every 2 seconds |
+| Process and computer figures | Yes | Same |
+| World, version, population and mod counts | Shows `--` | Live, updated every 2 seconds |
 | Global chat | Typed into the server console as `gamecast` | Sent directly, and a failure is reported |
+| Mod list, settings, log, install, roll back, profiles | Yes, changes apply at the next start | Live |
+| Restart, rescan, patches, conflict radar, commands | No | Yes |
 
-The **Server Status** tab shows **Mod: Connected** or **Not detected** while the server runs.
+The **Server Status** tab shows **Connected** or **Not detected** while the server runs.
 
 ### Security
 
 - No network port or web address is opened. ACEhole and the mod use a Windows named pipe.
 - Only the Windows user running the server can connect, and only directly from that machine.
   Connections through the network are refused.
-- There is no password. Another program run by the same Windows user could connect in place of
-  ACEhole. It could read the player counts and send a world broadcast, and nothing else.
-- One connection at a time. A message over 4096 bytes closes the connection, and a broadcast is
-  limited to 500 characters.
+- ACEhole makes a new random key each time it starts the server and hands it to that server only.
+  A program must prove it holds the key before the mod gives it anything or accepts a request. A
+  server started any other way accepts no connection.
+- A program that runs as the same Windows user and can read another program's memory or environment
+  could still obtain the key.
+- A connected program can read server figures, send a world broadcast, list mods and patches, and
+  enable, disable, restart or rescan mods. It cannot run console commands or change characters or
+  databases.
+- One connection at a time. A message over 4096 bytes closes the connection.
 
 ## Quick Start
 
@@ -154,6 +144,8 @@ The **Server Status** tab shows **Mod: Connected** or **Not detected** while the
    - **Log File Path** — path to ACE log file (default: `C:\ACE\Logs\FULL\ACE_Log.txt`)
 2. Click **▶ Start Server**.
 3. The console tab shows all server output. The status bar updates with process metrics.
+
+ACEhole connects to the mod only on a server it started itself.
 
 ## Configuration — Settings Dialog
 
