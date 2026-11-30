@@ -53,6 +53,7 @@ namespace ACEhole
             SetupStatusTab();
             SetupStatusBar();
             SetupModsTab();
+            SetupBackupsTab();
             SetupServerConfigTab();
 
             try
@@ -334,7 +335,7 @@ namespace ACEhole
             bool canStart   = state == ServerState.Stopped || state == ServerState.Crashed;
             bool canStop    = state == ServerState.Running  || state == ServerState.Starting;
             bool canRestart = state == ServerState.Running;
-            startServerButton.Enabled   = canStart;
+            startServerButton.Enabled   = canStart && !_backupHoldsServer;
             stopServerButton.Enabled    = canStop || state == ServerState.Stopping;
             stopServerButton.Text       = state == ServerState.Stopping ? "■  Force Stop" : "■  Stop Server";
             restartServerButton.Enabled = canRestart;
@@ -586,6 +587,8 @@ namespace ACEhole
         // ── Toolbar Buttons ───────────────────────────────────────────────
         private void startServerButton_Click(object sender, EventArgs e)
         {
+            if (_backupHoldsServer) return;
+
             if (string.IsNullOrWhiteSpace(_config.Server.AceExePath) ||
                 !File.Exists(_config.Server.AceExePath))
             {
@@ -721,6 +724,12 @@ namespace ACEhole
                 return;
             }
 
+            if (e.CloseReason != CloseReason.WindowsShutDown && !ConfirmBackupExit())
+            {
+                e.Cancel = true;
+                return;
+            }
+
             SaveAndClose();
             base.OnFormClosing(e);
         }
@@ -761,6 +770,7 @@ namespace ACEhole
 
             if (r == DialogResult.Yes)
             {
+                if (!ConfirmBackupExit()) return;
                 await _processManager.StopServerAsync();
                 ExitApplication();
             }
@@ -780,6 +790,7 @@ namespace ACEhole
                 return;
             }
 
+            if (!ConfirmBackupExit()) return;
             ExitApplication();
         }
 
@@ -803,6 +814,8 @@ namespace ACEhole
 
             _statusUpdateTimer?.Stop();
             _procMonitorTimer?.Stop();
+            _backupTimer?.Stop();
+            _backups?.Shutdown();
             _modClient.Dispose();
             _processManager?.Dispose();
             notifyIcon1.Visible = false;
