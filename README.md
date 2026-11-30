@@ -1,6 +1,6 @@
 # ACEhole
 
-![Version](https://img.shields.io/badge/version-0.0.21-blue.svg)
+![Version](https://img.shields.io/badge/version-0.0.23-blue.svg)
 [![.NET](https://img.shields.io/badge/.NET-10.0-blue.svg)](https://dotnet.microsoft.com/download/dotnet/10.0)
 [![License](https://img.shields.io/badge/license-GPLv3-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows-lightgrey.svg)](https://www.microsoft.com/windows)
@@ -9,7 +9,7 @@ A Windows Forms application for managing and supervising a locally-hosted ACE (A
 Emulator) Dedicated Server. Replaces the batch-file restart loop with a protected GUI that launches,
 monitors, and auto-restarts the server — with live console output and process supervision.
 
-**Current Version:** 0.0.21
+**Current Version:** 0.0.23
 
 ## Features
 
@@ -85,7 +85,7 @@ server. It works with any ACE mod.
 | Settings | Edit `Settings.json` in a form or as text, with **Save**, **Save and Apply** and **Undo Last Save** | Only Save and Apply |
 | Log | Server log entries that name the mod, problems in red | No |
 | Patches | The server functions the selected mod changes | Yes |
-| Conflict Radar | Functions changed by more than one mod. **Check** marks those a mod can skip or rewrite | Yes |
+| Conflict Radar | Functions changed by more than one mod. **Check** marks those a mod can skip or rewrite; **Mark Reviewed** clears ones you have looked at | Yes |
 | Commands | The mod's commands. Double-click puts one in the console box | Yes |
 | Install Zip | Installs or updates a mod, keeping its settings and on or off choice | No |
 | Roll Back | Returns a mod to a version saved before an install or roll back | No |
@@ -101,8 +101,10 @@ Things to know:
 - Saving settings from the form removes comments in the file. The text view keeps them.
 - ACEholeMod cannot be turned off or restarted from ACEhole.
 - Conflict Radar shows shared functions. Sharing is not proof of a conflict.
+- A reviewed function returns to **Check** if a patch on it is added, removed, renamed or changes type.
+  A code change inside an existing patch is not detected.
 - Build or staging scripts that replace `Meta.json` also reset the on or off choice.
-- Mod backups and profiles are kept in ACEhole's `data` folder.
+- Mod backups, profiles and reviewed functions are kept in ACEhole's `data` folder.
 
 ## ACEholeMod (optional)
 
