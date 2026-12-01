@@ -3,7 +3,7 @@
 An ACE server mod that connects the ACEhole server manager to a running server. ACEhole works
 without it; the mod adds live data and controls that console commands cannot provide well.
 
-**Version:** 0.2.0
+**Version:** 0.3.0
 
 ## What It Does
 
@@ -14,9 +14,11 @@ without it; the mod adds live data and controls that console commands cannot pro
 | Mod list | Each mod's details, state and commands |
 | Mod control | Enable and disable (saved by ACE), start, stop, restart and rescan |
 | Patch map | Which server functions each mod patches |
+| Players | Online players, a search including offline characters, character and account details, allegiance trees, banned accounts and muted characters |
+| Player actions | Ban and unban accounts, mute and unmute characters, message or disconnect an online player |
 
-It changes nothing in the game on its own and patches no server code. It has no settings. It works
-with any mod.
+It changes nothing in the game on its own: players and accounts change only when ACEhole asks. It
+patches no server code. It has no settings. It works with any mod.
 
 ## Requirements
 
@@ -49,7 +51,7 @@ the server's mods folder, then start the server.
 ## Connection
 
 A Windows named pipe called `ACEholeMod`. No network port is opened. Each message is one line of
-JSON. Messages sent to the mod are at most 4096 bytes. Connection version 2.
+JSON. Messages sent to the mod are at most 4096 bytes. Connection version 3.
 
 | Direction | `type` | Fields |
 |---|---|---|
@@ -57,11 +59,27 @@ JSON. Messages sent to the mod are at most 4096 bytes. Connection version 2.
 | ACEhole to mod | `auth` | `proof`: HMAC-SHA256 of the challenge with the key, in base64 |
 | Mod to ACEhole | `auth` | `ok`, `error` |
 | Mod to ACEhole | `status` | `status` |
-| ACEhole to mod | `request` | `id`, `action`, `name`, `text` |
+| ACEhole to mod | `request` | `id`, `action`, `name`, `text`, `minutes` |
 | Mod to ACEhole | `response` | `id`, `ok`, `error`, `data` |
 
-Actions: `broadcast`, `mods`, `patches`, `enable`, `disable`, `start`, `stop`, `restart`,
-`rescan`. `name` is the mod's folder name.
+| Actions | `name` | Other fields |
+|---|---|---|
+| `broadcast` | | `text` |
+| `mods`, `patches`, `rescan` | | |
+| `enable`, `disable`, `start`, `stop`, `restart` | Mod folder | |
+| `players`, `bans`, `mutes` | | |
+| `search` | | `text`: part of a character name, account name or IP address |
+| `player`, `allegiance` | Character | |
+| `account` | Account | |
+| `ban` | Account | `minutes`, `text`: reason |
+| `unban` | Account | |
+| `mute` | Character | `minutes` |
+| `unmute` | Character | |
+| `message` | Online character | `text` |
+| `kick` | Online character | `text`: reason |
+
+Bans, unbans and kicks use the server's own command handlers. A mute sets the same character values
+as the `gag` command, with the chosen length.
 
 Server data is read and changed on the server's world thread. The connection runs in the
 background. One manager can connect at a time.
@@ -74,7 +92,8 @@ background. One manager can connect at a time.
 | Same user only | The pipe grants access to the Windows user running the server and denies network sign-ins |
 | Same machine only | A connection that arrives through the network path is refused, even from this machine |
 | Message size | A message over 4096 bytes closes the connection |
-| Limited actions | No console commands, files, characters or databases can be changed through the connection |
+| Limited actions | Only the actions above. No other console command or file can be reached |
+| Player data | Account names, access levels and IP addresses are sent to ACEhole. Passwords are never sent |
 | Own protection | This mod cannot be disabled, stopped or restarted through the connection |
 | Rescan | Refused while any mod folder has `Meta.json` but no matching DLL, which would stop ACE loading any mod |
 
@@ -89,4 +108,5 @@ obtain the key. Connections from a second machine have only been tested from one
 | Global chat from ACEhole | `gamecast` console command | Sent directly, with failure reported |
 | Mod changes | Saved for the next server start | Applied to the running server |
 | Restart, rescan, patches, commands | Not available | Available |
+| Players tab | Not available | Available |
 | Everything else in ACEhole | Works | Same |
