@@ -1,6 +1,6 @@
 # ACEhole
 
-![Version](https://img.shields.io/badge/version-0.0.39-blue.svg)
+![Version](https://img.shields.io/badge/version-0.0.47-blue.svg)
 [![.NET](https://img.shields.io/badge/.NET-10.0-blue.svg)](https://dotnet.microsoft.com/download/dotnet/10.0)
 [![License](https://img.shields.io/badge/license-GPLv3-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows-lightgrey.svg)](https://www.microsoft.com/windows)
@@ -9,7 +9,7 @@ A Windows Forms application for managing and supervising a locally-hosted ACE (A
 Emulator) Dedicated Server. Replaces the batch-file restart loop with a protected GUI that launches,
 monitors, and auto-restarts the server — with live console output and process supervision.
 
-**Current Version:** 0.0.39
+**Current Version:** 0.0.47
 
 ## Features
 
@@ -44,6 +44,9 @@ monitors, and auto-restarts the server — with live console output and process 
   - **World** — in-game time, loaded landblocks, database queue
   - **MODs** — installed, running, off, failed to load
   - World, version, population, managed heap and MOD figures need ACEholeMod.
+
+- **Players Tab** — Online players, a search that includes offline characters, banned accounts and muted
+  characters, with action buttons. Needs ACEholeMod. See [Players Tab](#players-tab).
 
 - **MODs Tab** — Manage the server's mods. See [MODs Tab](#mods-tab).
 
@@ -88,6 +91,39 @@ monitors, and auto-restarts the server — with live console output and process 
   - Rotation by size (configurable), cleanup by file count, optional debug logging.
   - Floating Log Viewer window (**Log Files** toolbar button or **View → Log Files**): browse App
     and Console logs by date with **live tail** (real-time updates, color-coded, smart auto-scroll).
+
+## Players Tab
+
+Needs ACEholeMod and a server started from ACEhole.
+
+| List | Shows | Buttons |
+|---|---|---|
+| **Online** | Name, level, account, IP address, location and time online | Message, Mute, Kick, Ban |
+| **Search** | Characters, online or offline, found by character name, account name or IP address. Up to 200 at a time | Message, Mute, Kick, Ban |
+| **Banned** | Account, reason, when it was banned, when the ban ends and who banned it | Add Ban, Change Ban, Unban |
+| **Muted** | Character, level, account, time left and whether it is online | Mute by Name, Change Time, Unmute |
+
+Select a row to see it on the right:
+
+- **Details** — status, level, race, location, PK status, allegiance and rank, mute, IP address, and the
+  account's ID, access level, dates, last IP address, login count and ban.
+- **Allegiance** — the tree from the monarch down, including offline members. It opens at the selected
+  character with everyone under it, shows how many are under each member and marks who is online.
+  Double-click a name to show that character.
+- **Account Characters** — every character on the account, including deleted ones. Double-click one to
+  show it.
+
+Things to know:
+
+- A ban applies to a whole account and disconnects anyone playing on it. A mute applies to one character.
+- Ban lengths run from an hour to permanent, or any length you enter. Changing a ban starts it again from
+  now, and the server records it as made from the console.
+- A mute counts down only while the character is online.
+- A message is seen only by the player it is sent to. Message and Kick need the player to be online.
+- The server shows current bans and mutes only. It keeps no history of earlier ones.
+- Every action is written to the console and the application log.
+- Untick **Allow actions** to make the tab view only.
+- IP addresses are shown. Take care when sharing screenshots.
 
 ## MODs Tab
 
@@ -250,6 +286,7 @@ together.
 | Server console, log files and console commands | Yes | Same |
 | Process and computer figures | Yes | Same |
 | World, version, population and mod counts | Shows `--` | Live, updated every 2 seconds |
+| Players tab: player lists, allegiance tree, bans, mutes, messages and kicks | No | Yes |
 | Global chat | Typed into the server console as `gamecast` | Sent directly, and a failure is reported |
 | Mod list, settings, log, install, roll back, profiles | Yes, changes apply at the next start | Live |
 | Restart, rescan, patches, conflict radar, commands | No | Yes |
@@ -267,8 +304,12 @@ The **Server Status** tab shows **Connected** or **Not detected** while the serv
 - A program that runs as the same Windows user and can read another program's memory or environment
   could still obtain the key.
 - A connected program can read server figures, send a world broadcast, list mods and patches, and
-  enable, disable, restart or rescan mods. It cannot run console commands or change characters or
-  databases.
+  enable, disable, restart or rescan mods.
+- It can read player, account and allegiance information, including IP addresses; ban and unban accounts;
+  mute and unmute characters; and message or disconnect online players. It cannot run other console
+  commands, and passwords are never sent.
+- **Allow actions** on the Players tab is a safeguard in ACEhole against mistakes. It does not limit what
+  a connected program can ask the mod to do.
 - One connection at a time. A message over 4096 bytes closes the connection.
 
 ## Quick Start
