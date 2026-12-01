@@ -1,4 +1,4 @@
-ACEhole 0.0.39
+ACEhole 0.0.47
 ==============
 
 A Windows Forms application for managing and supervising a locally-hosted ACE (Asheron's Call
@@ -39,6 +39,9 @@ FEATURES
   - World — in-game time, loaded landblocks, database queue
   - MODs — installed, running, off, failed to load
   - World, version, population, managed heap and MOD figures need ACEholeMod.
+
+- Players Tab — Online players, a search that includes offline characters, banned accounts and muted
+  characters, with action buttons. Needs ACEholeMod. See Players Tab.
 
 - MODs Tab — Manage the server's mods. See MODs Tab.
 
@@ -83,6 +86,45 @@ FEATURES
   - Rotation by size (configurable), cleanup by file count, optional debug logging.
   - Floating Log Viewer window (Log Files toolbar button or View → Log Files): browse App
     and Console logs by date with live tail (real-time updates, color-coded, smart auto-scroll).
+
+PLAYERS TAB
+===========
+
+Needs ACEholeMod and a server started from ACEhole.
+
+List    Shows                                            Buttons
+------  -----------------------------------------------  ---------------------------------
+Online  Name, level, account, IP address, location and   Message, Mute, Kick, Ban
+        time online
+Search  Characters, online or offline, found by          Message, Mute, Kick, Ban
+        character name, account name or IP address. Up
+        to 200 at a time
+Banned  Account, reason, when it was banned, when the    Add Ban, Change Ban, Unban
+        ban ends and who banned it
+Muted   Character, level, account, time left and         Mute by Name, Change Time, Unmute
+        whether it is online
+
+Select a row to see it on the right:
+
+- Details — status, level, race, location, PK status, allegiance and rank, mute, IP address, and the
+  account's ID, access level, dates, last IP address, login count and ban.
+- Allegiance — the tree from the monarch down, including offline members. It opens at the selected
+  character with everyone under it, shows how many are under each member and marks who is online.
+  Double-click a name to show that character.
+- Account Characters — every character on the account, including deleted ones. Double-click one to
+  show it.
+
+Things to know:
+
+- A ban applies to a whole account and disconnects anyone playing on it. A mute applies to one character.
+- Ban lengths run from an hour to permanent, or any length you enter. Changing a ban starts it again from
+  now, and the server records it as made from the console.
+- A mute counts down only while the character is online.
+- A message is seen only by the player it is sent to. Message and Kick need the player to be online.
+- The server shows current bans and mutes only. It keeps no history of earlier ones.
+- Every action is written to the console and the application log.
+- Untick Allow actions to make the tab view only.
+- IP addresses are shown. Take care when sharing screenshots.
 
 MODS TAB
 ========
@@ -270,6 +312,9 @@ and console commands
 Process and computer figures  Yes                            Same
 World, version, population    Shows --                       Live, updated every 2 seconds
 and mod counts
+Players tab: player lists,    No                             Yes
+allegiance tree, bans,
+mutes, messages and kicks
 Global chat                   Typed into the server console  Sent directly, and a failure
                               as gamecast                    is reported
 Mod list, settings, log,      Yes, changes apply at the      Live
@@ -291,8 +336,12 @@ Security
 - A program that runs as the same Windows user and can read another program's memory or environment
   could still obtain the key.
 - A connected program can read server figures, send a world broadcast, list mods and patches, and
-  enable, disable, restart or rescan mods. It cannot run console commands or change characters or
-  databases.
+  enable, disable, restart or rescan mods.
+- It can read player, account and allegiance information, including IP addresses; ban and unban accounts;
+  mute and unmute characters; and message or disconnect online players. It cannot run other console
+  commands, and passwords are never sent.
+- Allow actions on the Players tab is a safeguard in ACEhole against mistakes. It does not limit what
+  a connected program can ask the mod to do.
 - One connection at a time. A message over 4096 bytes closes the connection.
 
 QUICK START
