@@ -13,6 +13,12 @@ namespace ACEhole
         public ConsoleColors        Colors        { get; set; } = new ConsoleColors();
         public LogViewerSettings    LogViewer     { get; set; } = new LogViewerSettings();
         public NotificationSettings Notifications { get; set; } = new NotificationSettings();
+        public PlayerSettings       Players       { get; set; } = new PlayerSettings();
+    }
+
+    public class PlayerSettings
+    {
+        public bool AllowActions { get; set; } = true;
     }
 
     public class ServerSettings
