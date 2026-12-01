@@ -11,9 +11,11 @@ namespace ACEholeMod;
 
 public record ModReply(bool Ok, string? Error = null, object? Data = null);
 
+public record ModRequest(string Action, string? Name = null, string? Text = null, string? Minutes = null);
+
 public sealed class PipeServer : IDisposable
 {
-    public const int ProtocolVersion = 2;
+    public const int ProtocolVersion = 3;
     public const int MaxBroadcastLength = 500;
     public const int MaxMessageBytes = 4096;
 
@@ -28,14 +30,14 @@ public sealed class PipeServer : IDisposable
     private readonly string modVersion;
     private readonly string? key;
     private readonly Func<Task<object?>> readStatus;
-    private readonly Func<string, string?, string?, Task<ModReply>> handle;
+    private readonly Func<ModRequest, Task<ModReply>> handle;
     private readonly Action<string> log;
     private readonly CancellationTokenSource cancellation = new();
 
     private Task? worker;
 
     public PipeServer(string pipeName, string modVersion, string? key, Func<Task<object?>> readStatus,
-        Func<string, string?, string?, Task<ModReply>> handle, Action<string> log)
+        Func<ModRequest, Task<ModReply>> handle, Action<string> log)
     {
         this.pipeName = pipeName;
         this.modVersion = modVersion;
@@ -269,7 +271,7 @@ public sealed class PipeServer : IDisposable
             {
                 try
                 {
-                    reply = await handle(action, Text(message, "name"), text).WaitAsync(token);
+                    reply = await handle(new ModRequest(action, Text(message, "name"), text, Text(message, "minutes"))).WaitAsync(token);
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
