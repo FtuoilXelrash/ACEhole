@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Concurrent;
+using System.Globalization;
 using System.IO;
 using System.IO.Pipes;
 using System.Security.Cryptography;
@@ -20,7 +21,7 @@ namespace ACEhole
 
     public sealed class ModClient : IDisposable
     {
-        public const int ProtocolVersion = 2;
+        public const int ProtocolVersion = 3;
         public const int MaxBroadcastLength = 500;
 
         private const int ConnectTimeoutMs = 1000;
@@ -68,7 +69,7 @@ namespace ACEhole
             _pipe?.Dispose();
         }
 
-        public async Task<ModResponse> RequestAsync(string action, string name = null, string text = null, int timeoutSecs = 40)
+        public async Task<ModResponse> RequestAsync(string action, string name = null, string text = null, int timeoutSecs = 40, int? minutes = null)
         {
             if (!IsConnected) return Failed("ACEholeMod is not connected.");
 
@@ -78,7 +79,7 @@ namespace ACEhole
 
             try
             {
-                if (!await SendAsync(new { type = "request", id, action, name, text }))
+                if (!await SendAsync(new { type = "request", id, action, name, text, minutes = minutes?.ToString(CultureInfo.InvariantCulture) }))
                     return Failed("The request could not be sent to the mod.");
 
                 if (await Task.WhenAny(waiting.Task, Task.Delay(TimeSpan.FromSeconds(timeoutSecs))) != waiting.Task)
