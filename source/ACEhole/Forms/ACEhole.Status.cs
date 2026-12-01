@@ -36,6 +36,7 @@ namespace ACEhole
             ShowModStatus(version);
             AppendConsole($"[ACEhole] Mod connected (ACEholeMod {version})", Color.FromArgb(76, 175, 80));
             Logger.Info($"ACEholeMod {version} connected.");
+            RefreshPlayers();
         }
 
         private void ModDisconnected()
@@ -47,6 +48,7 @@ namespace ACEhole
             ClearServerFigures();
             UpdateStatusBar();
             ForgetLiveMods();
+            RefreshPlayers();
         }
 
         private void ModProblem(string problem)
