@@ -91,6 +91,7 @@ namespace ACEhole
             if (cfg.Colors        == null) { cfg.Colors        = new ConsoleColors();        changed = true; }
             if (cfg.LogViewer     == null) { cfg.LogViewer     = new LogViewerSettings();    changed = true; }
             if (cfg.Notifications == null) { cfg.Notifications = new NotificationSettings(); changed = true; }
+            if (cfg.Players       == null) { cfg.Players       = new PlayerSettings();       changed = true; }
             if (cfg.Ui.CommandHistory == null) { cfg.Ui.CommandHistory = new System.Collections.Generic.List<string>(); changed = true; }
             if (cfg.Ui.ChatHistory    == null) { cfg.Ui.ChatHistory    = new System.Collections.Generic.List<string>(); changed = true; }
             return changed;
