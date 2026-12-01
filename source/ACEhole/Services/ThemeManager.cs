@@ -97,6 +97,7 @@ namespace ACEhole
                     else if (c is NumericUpDown n) { n.BackColor      = isDark ? DarkTheme.TextBoxBackground  : LightTheme.TextBoxBackground; n.ForeColor  = isDark ? DarkTheme.TextBoxForeground : LightTheme.TextBoxForeground; }
                     else if (c is CheckBox chk)    { chk.ForeColor    = isDark ? DarkTheme.LabelForeground    : LightTheme.LabelForeground; }
                     else if (c is DataGridView grid) ApplyToGrid(grid, isDark);
+                    else if (c is TreeView tree)   { tree.BackColor   = isDark ? DarkTheme.TextBoxBackground  : LightTheme.TextBoxBackground; tree.ForeColor = isDark ? DarkTheme.TextBoxForeground : LightTheme.TextBoxForeground; }
                     else if (c is UserControl uc)  { uc.BackColor     = isDark ? DarkTheme.ControlBackground  : LightTheme.ControlBackground; uc.ForeColor = isDark ? DarkTheme.TextForeground : LightTheme.TextForeground; }
                     else if (c is Panel pnl)       { pnl.BackColor    = isDark ? DarkTheme.ControlBackground  : LightTheme.ControlBackground; }
                     else if (!(c is MenuStrip || c is ToolStrip || c is StatusStrip))
