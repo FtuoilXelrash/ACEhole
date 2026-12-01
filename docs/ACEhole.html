@@ -31,7 +31,7 @@
 
 <div class="header">
   <h1>ACEhole</h1>
-  <div class="sub">ACE Asheron's Call Server Manager &mdash; User Guide &mdash; Version 0.0.39</div>
+  <div class="sub">ACE Asheron's Call Server Manager &mdash; User Guide &mdash; Version 0.0.47</div>
 </div>
 
 <div class="content">
@@ -140,6 +140,7 @@ console shows <em>Mod connected</em>, and the <strong>Server Status</strong> tab
   <tr><td>Server console, log files and console commands</td><td>Yes</td><td>Same</td></tr>
   <tr><td>Process and computer figures</td><td>Yes</td><td>Same</td></tr>
   <tr><td>World, version, population and mod counts</td><td>Shows <code>--</code></td><td>Live, updated every 2 seconds</td></tr>
+  <tr><td>Players tab: player lists, allegiance tree, bans, mutes, messages and kicks</td><td>No</td><td>Yes</td></tr>
   <tr><td>Global chat</td><td>Typed into the server console as <code>gamecast</code></td><td>Sent directly, and a failure is reported</td></tr>
   <tr><td>Mod list, settings, log, install, roll back, profiles</td><td>Yes, changes apply at the next start</td><td>Live</td></tr>
   <tr><td>Restart, rescan, patches, conflict radar, commands</td><td>No</td><td>Yes</td></tr>
@@ -156,9 +157,45 @@ console shows <em>Mod connected</em>, and the <strong>Server Status</strong> tab
   <li>A program that runs as the same Windows user and can read another program's memory or
     environment could still obtain the key.</li>
   <li>A connected program can read server figures, send a world broadcast, list mods and patches, and
-    enable, disable, restart or rescan mods. It cannot run console commands or change characters or
-    databases.</li>
+    enable, disable, restart or rescan mods.</li>
+  <li>It can read player, account and allegiance information, including IP addresses; ban and unban
+    accounts; mute and unmute characters; and message or disconnect online players. It cannot run other
+    console commands, and passwords are never sent.</li>
+  <li><strong>Allow actions</strong> on the Players tab is a safeguard in ACEhole against mistakes. It
+    does not limit what a connected program can ask the mod to do.</li>
   <li>One connection at a time. A message over 4096 bytes closes the connection.</li>
+</ul>
+
+<h2>Players Tab</h2>
+<p>Needs ACEholeMod and a server started from ACEhole.</p>
+<table>
+  <tr><th>List</th><th>Shows</th><th>Buttons</th></tr>
+  <tr><td>Online</td><td>Name, level, account, IP address, location and time online</td><td>Message, Mute, Kick, Ban</td></tr>
+  <tr><td>Search</td><td>Characters, online or offline, found by character name, account name or IP address. Up to 200 at a time</td><td>Message, Mute, Kick, Ban</td></tr>
+  <tr><td>Banned</td><td>Account, reason, when it was banned, when the ban ends and who banned it</td><td>Add Ban, Change Ban, Unban</td></tr>
+  <tr><td>Muted</td><td>Character, level, account, time left and whether it is online</td><td>Mute by Name, Change Time, Unmute</td></tr>
+</table>
+<p>Select a row to see it on the right:</p>
+<ul>
+  <li><strong>Details</strong> — status, level, race, location, PK status, allegiance and rank, mute, IP
+    address, and the account's ID, access level, dates, last IP address, login count and ban.</li>
+  <li><strong>Allegiance</strong> — the tree from the monarch down, including offline members. It opens at
+    the selected character with everyone under it, shows how many are under each member and marks who is
+    online. Double-click a name to show that character.</li>
+  <li><strong>Account Characters</strong> — every character on the account, including deleted ones.
+    Double-click one to show it.</li>
+</ul>
+<h3>Things to Know</h3>
+<ul>
+  <li>A ban applies to a whole account and disconnects anyone playing on it. A mute applies to one character.</li>
+  <li>Ban lengths run from an hour to permanent, or any length you enter. Changing a ban starts it again
+    from now, and the server records it as made from the console.</li>
+  <li>A mute counts down only while the character is online.</li>
+  <li>A message is seen only by the player it is sent to. Message and Kick need the player to be online.</li>
+  <li>The server shows current bans and mutes only. It keeps no history of earlier ones.</li>
+  <li>Every action is written to the console and the application log.</li>
+  <li>Untick <strong>Allow actions</strong> to make the tab view only.</li>
+  <li>IP addresses are shown. Take care when sharing screenshots.</li>
 </ul>
 
 <h2>MODs Tab</h2>
@@ -415,7 +452,7 @@ there is no <code>data</code> folder yet and an earlier version left one in
 </div>
 
 <div class="footer">
-  ACEhole v0.0.39 &mdash; Author: Ftuoil Xelrash &mdash; License: GPLv3
+  ACEhole v0.0.47 &mdash; Author: Ftuoil Xelrash &mdash; License: GPLv3
 </div>
 
 </body>
