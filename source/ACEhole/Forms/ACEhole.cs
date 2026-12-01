@@ -52,6 +52,7 @@ namespace ACEhole
 
             SetupStatusTab();
             SetupStatusBar();
+            SetupPlayersTab();
             SetupModsTab();
             SetupBackupsTab();
             SetupServerConfigTab();
@@ -87,6 +88,7 @@ namespace ACEhole
             }
 
             _isDark = ThemeManager.ShouldUseDarkMode(_config.Ui.Theme);
+            CreatePlayerViews();
             ThemeManager.ApplyTheme(this, _isDark);
             ApplyConsoleColors();
             SetupConsoleQueue();
