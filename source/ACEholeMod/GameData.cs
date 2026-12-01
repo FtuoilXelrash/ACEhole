@@ -51,8 +51,9 @@ public static class GameData
         }, null, StatusTimeout);
     }
 
-    public static async Task<ModReply> Handle(string action, string? name, string? text)
+    public static async Task<ModReply> Handle(ModRequest request)
     {
+        var (action, name, text, _) = request;
         var busy = new ModReply(false, "The server did not answer in time. It may still be starting or busy.");
 
         switch (action)
@@ -65,6 +66,32 @@ public static class GameData
                 }, busy, StatusTimeout);
             case "mods":
                 return await OnWorldThread(() => new ModReply(true, null, ModControl.List()), busy, ControlTimeout);
+            case "players":
+                return await OnWorldThread(PlayerData.Online, busy, StatusTimeout);
+            case "player":
+                return await OnWorldThread(() => PlayerData.Player(name), busy, ControlTimeout);
+            case "search":
+                return await OnWorldThread(() => PlayerData.Search(text), busy, ControlTimeout);
+            case "allegiance":
+                return await OnWorldThread(() => PlayerData.Allegiance(name), busy, ControlTimeout);
+            case "account":
+                return await OnWorldThread(() => PlayerData.Account(name), busy, ControlTimeout);
+            case "bans":
+                return await OnWorldThread(() => Guard(PlayerActions.Bans), busy, ControlTimeout);
+            case "ban":
+                return await OnWorldThread(() => Guard(() => PlayerActions.Ban(name, text, request.Minutes)), busy, ControlTimeout);
+            case "unban":
+                return await OnWorldThread(() => Guard(() => PlayerActions.Unban(name)), busy, ControlTimeout);
+            case "mutes":
+                return await OnWorldThread(() => Guard(PlayerActions.Mutes), busy, ControlTimeout);
+            case "mute":
+                return await OnWorldThread(() => Guard(() => PlayerActions.Mute(name, request.Minutes)), busy, ControlTimeout);
+            case "unmute":
+                return await OnWorldThread(() => Guard(() => PlayerActions.Unmute(name)), busy, ControlTimeout);
+            case "message":
+                return await OnWorldThread(() => Guard(() => PlayerActions.Message(name, text)), busy, ControlTimeout);
+            case "kick":
+                return await OnWorldThread(() => Guard(() => PlayerActions.Kick(name, text)), busy, ControlTimeout);
             case "patches":
                 return await OnWorldThread(() => new ModReply(true, null, PatchMap.Read()), busy, ControlTimeout);
             case "enable":
@@ -81,6 +108,19 @@ public static class GameData
                 return check;
             default:
                 return new ModReply(false, $"Unknown request: {action}");
+        }
+    }
+
+    private static ModReply Guard(Func<ModReply> work)
+    {
+        try
+        {
+            return work();
+        }
+        catch (Exception ex)
+        {
+            ModManager.Log($"ACEholeMod error: {ex.Message}", ModManager.LogLevel.Error);
+            return new ModReply(false, $"The server reported an error: {ex.Message}");
         }
     }
 
