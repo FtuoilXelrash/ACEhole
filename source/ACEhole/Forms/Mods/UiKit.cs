@@ -98,7 +98,7 @@ namespace ACEhole
             return Show(dialog, owner) == DialogResult.OK ? list.SelectedItem : null;
         }
 
-        private static Form Dialog(string title, int width, int height)
+        public static Form Dialog(string title, int width, int height)
             => new Form
             {
                 Text            = title,
@@ -111,7 +111,7 @@ namespace ACEhole
                 Font            = new Font("Segoe UI", 9f)
             };
 
-        private static DialogResult Show(Form dialog, IWin32Window owner)
+        public static DialogResult Show(Form dialog, IWin32Window owner)
         {
             var parent = (owner as Control)?.FindForm();
             if (parent != null) ThemeManager.ApplyTheme(dialog, parent.BackColor.GetBrightness() < 0.5f);
